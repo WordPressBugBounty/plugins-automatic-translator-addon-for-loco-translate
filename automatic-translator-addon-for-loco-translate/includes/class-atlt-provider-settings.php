@@ -15,6 +15,7 @@ class ATLT_Provider_Settings {
     public static function init() {
         $instance = new self();
         add_action('wp_ajax_atlt_toggle_provider', [$instance, 'atlt_toggle_provider']);
+        add_action('wp_ajax_atlt_test_api_connection', [$instance, 'atlt_test_api_connection']);
         add_action('init', [$instance, 'atlt_ensure_provider_toggle_defaults']);
         add_action('init', [$instance, 'atlt_rating_option']);
         add_filter('plugin_action_links_' . plugin_basename(ATLT_FILE), [$instance, 'atlt_settings_page_link']);
@@ -81,6 +82,63 @@ class ATLT_Provider_Settings {
             [
                 'provider' => $provider,
                 'enabled'  => (bool) $enabled,
+            ]
+        );
+    }
+
+    /**
+     * Tests API connection for a specific provider via AJAX.
+     *
+     * @return void
+     */
+    public function atlt_test_api_connection()
+    {
+        check_ajax_referer('atlt_dashboard_nonce', 'nonce', true);
+
+        if (! current_user_can('manage_options')) {
+            wp_send_json_error(
+                [
+                    'message' => __('Sorry, you are not allowed to do this action.', 'automatic-translator-addon-for-loco-translate'),
+                ],
+                403
+            );
+        }
+
+        $provider = isset($_POST['provider']) ? sanitize_key(wp_unslash($_POST['provider'])) : '';
+        $api_key  = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
+
+        if ($provider === '' || $api_key === '') {
+            wp_send_json_error(
+                [
+                    'message' => __('Missing provider or API key.', 'automatic-translator-addon-for-loco-translate'),
+                ],
+                400
+            );
+        }
+
+        if ($provider !== 'openai') {
+            wp_send_json_error(
+                [
+                    'message' => __('Only OpenAI testing is supported at this time.', 'automatic-translator-addon-for-loco-translate'),
+                ],
+                400
+            );
+        }
+
+        $validation_result = ATLT_Settings_Service::atlt_validate_provider_api_key($provider, $api_key);
+
+        if (is_array($validation_result) && ! empty($validation_result['message'])) {
+            wp_send_json_error(
+                [
+                    'message' => sanitize_text_field((string) $validation_result['message']),
+                ],
+                400
+            );
+        }
+
+        wp_send_json_success(
+            [
+                'message' => __('Connection successful!', 'automatic-translator-addon-for-loco-translate'),
             ]
         );
     }

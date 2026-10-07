@@ -3,6 +3,104 @@
         exit;
     }
 
+if ( ! function_exists( 'atlt_render_test_translation_button' ) ) {
+	/**
+	 * Print the "Test Connection" button for a provider.
+	 *
+	 * @param string $provider     Provider slug.
+	 * @param string $model_select ID of the select element holding models for this provider.
+	 * @return void
+	 */
+	function atlt_render_test_translation_button( $provider, $model_select = '' ) {
+		?>
+		<button
+			type="button"
+			class="button button-secondary atlt-test-translation-modal-btn"
+			data-provider="<?php echo esc_attr( $provider ); ?>"
+			data-model-select="<?php echo esc_attr( $model_select ); ?>"
+		>
+			<?php esc_html_e( 'Test Connection', 'automatic-translator-addon-for-loco-translate' ); ?>
+		</button>
+		<?php
+	}
+}
+
+if ( ! function_exists( 'atlt_render_model_unsaved_notice' ) ) {
+	/**
+	 * Print the warning shown when a model is chosen but the form is not saved yet.
+	 *
+	 * @return void
+	 */
+	function atlt_render_model_unsaved_notice() {
+		?>
+		<div class="atlt-model-unsaved-notice atlt-hidden" role="status">
+			<span><?php esc_html_e( 'Not saved yet. Click Save below to apply this model.', 'automatic-translator-addon-for-loco-translate' ); ?></span>
+		</div>
+		<?php
+	}
+}
+
+if ( ! function_exists( 'atlt_render_test_translation_modal' ) ) {
+	/**
+	 * Print the shared markup for the translation test popup.
+	 *
+	 * @return void
+	 */
+	function atlt_render_test_translation_modal() {
+		?>
+		<div id="atlt-test-modal" class="atlt-test-modal atlt-hidden" role="dialog" aria-modal="true" aria-labelledby="atlt-test-modal-title" aria-hidden="true">
+			<div class="atlt-test-modal-content">
+				<div class="atlt-test-modal-header">
+					<h2 id="atlt-test-modal-title"><?php esc_html_e( 'Test Connection', 'automatic-translator-addon-for-loco-translate' ); ?></h2>
+					<button type="button" class="atlt-test-modal-close" aria-label="<?php esc_attr_e( 'Close', 'automatic-translator-addon-for-loco-translate' ); ?>">&times;</button>
+				</div>
+
+				<div class="atlt-test-modal-body">
+					<div class="atlt-test-preview-section">
+						<div class="atlt-test-preview-header">
+							<strong id="atlt-test-provider-name"></strong>
+							<span class="atlt-test-muted"><?php esc_html_e( 'Translates a sample string so you can see the real result before translating strings.', 'automatic-translator-addon-for-loco-translate' ); ?></span>
+						</div>
+
+						<div class="atlt-test-lang-row">
+							<select id="atlt-test-model" class="atlt-test-lang-select atlt-hidden" aria-label="<?php esc_attr_e( 'Model', 'automatic-translator-addon-for-loco-translate' ); ?>"></select>
+							<span class="atlt-test-lang-fixed atlt-hidden" id="atlt-test-model-name"></span>
+							<span class="atlt-test-lang-arrow">&#8594;</span>
+							<select id="atlt-test-target" class="atlt-test-lang-select" aria-label="<?php esc_attr_e( 'Translate into', 'automatic-translator-addon-for-loco-translate' ); ?>"></select>
+						</div>
+
+						<div class="atlt-test-preview-grid">
+							<div class="atlt-test-preview-col">
+								<label for="atlt-test-sample"><?php esc_html_e( 'Sample text', 'automatic-translator-addon-for-loco-translate' ); ?></label>
+								<textarea
+									id="atlt-test-sample"
+									rows="3"
+									maxlength="<?php echo esc_attr( ATLT_Test_Translation::MAX_SAMPLE_LENGTH ); ?>"
+								><?php echo esc_textarea( ATLT_Test_Translation::SAMPLE_TEXT ); ?></textarea>
+								<span class="atlt-test-count atlt-test-muted" id="atlt-test-char-count"></span>
+							</div>
+							<div class="atlt-test-preview-col">
+								<label for="atlt-test-output"><?php esc_html_e( 'Translation', 'automatic-translator-addon-for-loco-translate' ); ?></label>
+								<div class="atlt-test-preview-out" id="atlt-test-output">
+									<span class="atlt-test-placeholder atlt-test-muted"><?php esc_html_e( 'The translation will appear here.', 'automatic-translator-addon-for-loco-translate' ); ?></span>
+								</div>
+							</div>
+						</div>
+
+						<div class="atlt-test-preview-actions">
+							<button type="button" class="atlt-dashboard-btn primary" id="atlt-test-run">
+								<?php esc_html_e( 'Run test', 'automatic-translator-addon-for-loco-translate' ); ?>
+							</button>
+							<span class="atlt-test-preview-note atlt-test-muted" id="atlt-test-note"></span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+}
+
     $atlt_text_domain = 'automatic-translator-addon-for-loco-translate';
     $atlt_settings_error_message   = '';
     $atlt_settings_success_message = '';
@@ -305,27 +403,24 @@
                                         esc_html_e('Reset', 'automatic-translator-addon-for-loco-translate');
                                         ?>
                                     </button>
+                                    <?php atlt_render_test_translation_button( 'openai', ! empty( $atlt_openai_models ) ? 'atlt-openai-model' : '' ); ?>
                                 <?php endif; ?>
                             </div>
                             <?php if ( $atlt_key === 'openai' && ! empty($atlt_openai_saved_key) && ! empty($atlt_openai_models) ) : ?>
-                                <div class="atlt-dashboard-api-settings-openai-model">
-                                    <label for="atlt_selected_openai_model" class="api-settings-label">
+                                <div class="atlt-dashboard-api-settings-openai-model atlt-ai-provider-model">
+                                    <label for="atlt-openai-model" class="api-settings-label">
                                         <?php
                                         esc_html_e('Select OpenAI Model', 'automatic-translator-addon-for-loco-translate');
                                         ?>
                                     </label>
-                                    <select name="atlt_selected_openai_model" class="atlt-openai-model-select">
-                                        <option value="">
-                                            <?php
-                                            esc_html_e('Select model', 'automatic-translator-addon-for-loco-translate');
-                                            ?>
-                                        </option>
+                                    <select id="atlt-openai-model" name="atlt_selected_openai_model" class="atlt-openai-model-select atlt-ai-model-select" data-saved="<?php echo esc_attr( $atlt_selected_openai_model ); ?>">
                                         <?php foreach ( $atlt_openai_models as $atlt_openai_model_id => $atlt_openai_model_label ) : ?>
                                             <option value="<?php echo esc_attr( $atlt_openai_model_id ); ?>" <?php selected( $atlt_selected_openai_model, $atlt_openai_model_id ); ?>>
                                                 <?php echo esc_html( $atlt_openai_model_label ); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
+                                    <?php atlt_render_model_unsaved_notice(); ?>
                                 </div>
                             <?php endif; ?>
                             <?php
@@ -416,3 +511,5 @@
             </div>
         </div>
     </div>
+<?php
+atlt_render_test_translation_modal();

@@ -5,8 +5,8 @@ Tags: AI translation, google translate, translate, chatgpt, multilingual
 Requires at least:5.0
 Tested up to: 7.1
 Requires PHP: 7.2
-Loco Translate Tested Up to: 2.8.8
-Stable tag: 2.7.6
+Loco Translate Tested Up to: 2.8.9
+Stable tag: 2.7.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,9 +16,9 @@ LocoAI - Auto Translate For Loco Translate is a powerful tool for developers loo
 
 ### LocoAI - Auto Translate For Loco Translate
 
-**[LocoAI - Auto Translate For Loco Translate](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=top_description)** is a WordPress plugin extension that enhances the functionality of the popular Loco Translate plugin by adding automatic translation capabilities using third-party machine translation services like **Google Translate, Yandex Translate, DeepL, ChatGPT, Gemini AI, OpenAI and Chrome Built-in AI**.
+**[LocoAI - Auto Translate For Loco Translate](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=top_description)** is a WordPress plugin extension that enhances the functionality of the popular Loco Translate plugin by adding automatic translation capabilities using third-party machine translation services like **Yandex Translate**, and **OpenAI**.
 
-https://www.youtube.com/watch?v=X_1RbSVgnOc
+https://www.youtube.com/watch?v=K-sbHa_e7bA
 
 **Loco Translate** is primarily a manual translation tool for translating WordPress themes and plugins from within the WordPress admin. However, it doesn't include built-in support for automatic translations. That's where our **Automatic Translate Addon** comes in.
 
@@ -56,10 +56,12 @@ https://www.youtube.com/watch?v=X_1RbSVgnOc
 ❌ **ChatGPT Translation Support**: Not Available
 ❌ **Gemini Translation Support**: Not Available
 ❌ **Chrome AI Translation Support**: Not Available
+❌ **Edge Built-in AI Translation Support**: Not Available
 
 #### Premium License
 
 ✅ **Chrome Built-in AI Translation Support**: Available
+✅ **Edge Built-in AI Translation Support**: Available
 ✅ **ChatGPT Translation Support**: Available
 ✅ **Gemini Translation Support (API Key Required)**: Available
 ✅ **Google Translate Widget Support**: Available
@@ -85,7 +87,7 @@ https://www.youtube.com/watch?v=X_1RbSVgnOc
 
 * **[Linguator – Multilingual AI Translation](https://wordpress.org/plugins/translate-words/)** is a powerful multilingual plugin that helps you create and manage multilingual content on your WordPress website. Easily translate your **posts, pages, menus,** and **categories** into different languages using AI and connect with visitors worldwide.
 
-* **[AutoMLP – AI Translation for WPML](https://wordpress.org/plugins/wpml-translation-check/)** is WPML automatic translation addon. It allows you to translate your WordPress website using different AI services like OpenAI, Google Gemini, or Chrome AI at low cost.
+* **[AutoMLP – AI Translation for WPML](https://locoaddon.com/?utm_source=tpa_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=atlt_check_out)** is WPML automatic translation addon. It allows you to translate your WordPress website using different AI services like OpenAI, Google Gemini, or Chrome AI at low cost.
 
 **Use of 3rd Party Services:** This plugin connects to the Cool Plugins feedback server only for optional usage data sharing and voluntary feedback submission (for example, during plugin deactivation). Data is transmitted solely after explicit user consent. No hidden tracking is performed, and no frontend visitor or site user data is collected.  For more details, please review our [Data Usage Policy](https://my.coolplugins.net/terms/usage-tracking/), [TOS](https://my.coolplugins.net/terms/), and [Privacy Policy](https://my.coolplugins.net/terms/privacy-policy/).
 
@@ -164,6 +166,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+= Version 2.7.7 - 07/10/2026 =
+* **Added:** Test Connection button for AI Translation Providers.
+
 = Version 2.7.6 - 01/09/2026 =
 * **Updated:** Pot file for plugin translation.
 * **Tested:** Upto WordPress 7.1.

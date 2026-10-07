@@ -345,7 +345,7 @@
     function filterRawObject(rawArray) {
         return rawArray.filter((item) => {
             if (item.source && !item.target) {
-                if (ValidURL(item.source) || isHTML(item.source) || isSpecialChars(item.source) || isEmoji(item.source) || item.source.includes('#')) {
+                if (ValidURL(item.source) || isHTML(item.source) || isSpecialChars(item.source) || isEmoji(item.source) || item.source.includes('#') || !isMergeSafe(item.source)) {
                     return false;
                 } else {
                     return true;
@@ -353,6 +353,32 @@
             }
             return false;
         });
+    }
+    // Same placeholder cleanup that collectTranslatedRows() applies before saving.
+    const placeholderRpl = {
+        '"% s"': '"%s"',
+        '"% d"': '"%d"',
+        '"% S"': '"%s"',
+        '"% D"': '"%d"',
+        '% s': ' %s ',
+        '% S': ' %s ',
+        '% d': ' %d ',
+        '% D': ' %d ',
+        '٪ s': ' %s ',
+        '٪ S': ' %s ',
+        '٪ d': ' %d ',
+        '٪ D': ' %d ',
+        '٪ س': ' %s ',
+        '%S': ' %s ',
+        '%D': ' %d ',
+        '% %': '%%'
+    };
+    const placeholderRegex = /(\%\s*\d+\s*\$?\s*[a-z0-9])/gi;
+    // Loco merges by exact source match, so skip strings whose saved source would differ
+    // (trimmed in the table, placeholders rewritten, or %xx stripped by sanitize_textarea_field).
+    function isMergeSafe(str) {
+        const cleaned = strtr(str, placeholderRpl).replace(placeholderRegex, match => match.replace(/\s/g, '').toLowerCase());
+        return str === str.trim() && cleaned === str && !/%[a-f0-9]{2}/i.test(str);
     }
     // detect String contain URL
     function ValidURL(str) {

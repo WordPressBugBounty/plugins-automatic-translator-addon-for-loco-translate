@@ -96,6 +96,28 @@ class ATLT_Assets {
                     'nonce'           => wp_create_nonce('atlt_dashboard_nonce'),
                     'ajax_url'        => admin_url('admin-ajax.php'),
                     'allowed_plugins' => ATLT_Plugin_Installer::get_allowed_plugins(),
+                    'test_translation' => [
+                        'action'    => 'atlt_test_translation',
+                        'nonce'     => wp_create_nonce(ATLT_Test_Translation::NONCE_ACTION),
+                        'maxLength' => ATLT_Test_Translation::MAX_SAMPLE_LENGTH,
+                        'languages' => ATLT_Test_Translation::target_languages(),
+                        'texts'     => [
+                            'run'            => __('Run test', 'automatic-translator-addon-for-loco-translate'),
+                            'running'        => __('Translating...', 'automatic-translator-addon-for-loco-translate'),
+                            'failed'         => __('The translation test failed.', 'automatic-translator-addon-for-loco-translate'),
+                            'emptySample'    => __('Please enter sample text to test translation.', 'automatic-translator-addon-for-loco-translate'),
+                            'noLanguages'    => __('No target language is available for the translation test.', 'automatic-translator-addon-for-loco-translate'),
+                            'suggestModel'   => __('Pick a different model in the select above and run the test again.', 'automatic-translator-addon-for-loco-translate'),
+                            'suggestRetry'   => __('Wait a few seconds, then click Run test again.', 'automatic-translator-addon-for-loco-translate'),
+                            'suggestQuota'   => __('Upgrade your plan or wait until your quota resets before retrying.', 'automatic-translator-addon-for-loco-translate'),
+                            /* translators: 1: characters typed, 2: character limit. */
+                            'charCount'      => __('%1$d / %2$d characters', 'automatic-translator-addon-for-loco-translate'),
+                            'outPlaceholder' => __('The translation will appear here.', 'automatic-translator-addon-for-loco-translate'),
+                            /* translators: 1: request time in milliseconds, 2: model id. */
+                            'done'           => __('Done in %1$d ms · model: %2$s', 'automatic-translator-addon-for-loco-translate'),
+                            'networkError'   => __('Could not reach the site server. Check your connection and try again.', 'automatic-translator-addon-for-loco-translate'),
+                        ],
+                    ],
                 ]
             );
         }
