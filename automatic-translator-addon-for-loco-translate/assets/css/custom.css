@@ -674,14 +674,12 @@ html.merge-translations:before {
   display: none;
 }
 
-.yandex-widget-container .translator-widget,
-.openai-widget-container .translator-widget {
+.yandex-widget-container .translator-widget {
   display: flex;
   justify-content: center;
   align-items: center;
 }
-.yandex-widget-container .yandex-widget-body .yandex-translation-info,
-.openai-widget-container .openai-widget-body .openai-translation-info {
+.yandex-widget-container .yandex-widget-body .yandex-translation-info {
   display: flex;
   justify-content: center;
   margin-top: 10px;
@@ -891,17 +889,6 @@ html.merge-translations:before {
   color: #9a3412;
 }
 
-.atlt-provider-card__buypro--info {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
-}
-
-.atlt-provider-card__buypro--info:hover {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
 .atlt-provider-selector__footer {
   display: flex;
   justify-content: flex-end;
@@ -1015,7 +1002,7 @@ body.atlt-provider-modal-open {
   .atlt_custom_model .my_translate_progress, .atlt_custom_model .my_translate_progress.atlt_translate_progress {
     font-size: 10px;
   }
-  .yandex-widget-container .yandex-widget-body .yandex-translation-info, .openai-widget-container .openai-widget-body .openai-translation-info {
+  .yandex-widget-container .yandex-widget-body .yandex-translation-info {
     font-size: 10px;
     margin-bottom: 10px;
   }
@@ -1068,4 +1055,128 @@ body.atlt-provider-modal-open {
 .atlt-provider-overlay.atlt-rtl .atlt-provider-card__name {
   padding-right: 0;
   padding-left: 0;
+}
+
+/* Browser AI availability and language-pack download status. */
+.atlt-provider-card__view-error {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid #f5c2c0;
+  cursor: pointer;
+  white-space: nowrap;
+  background: #fff5f5;
+  color: #d63638;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.atlt-provider-card__view-error:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b32d2e;
+}
+
+.atlt-provider-card__view-error svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #d63638;
+}
+
+.atlt-provider-card__view-error:hover svg {
+  color: #b32d2e;
+}
+
+.atlt-provider-card__lang-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid #f5c2c0;
+  cursor: default;
+  pointer-events: none;
+  white-space: nowrap;
+  background: #fff5f5;
+  color: #d63638;
+  user-select: none;
+}
+
+.atlt-provider-card__lang-loading-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.atlt-provider-card__lang-loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(214, 54, 56, 0.25);
+  border-top-color: #d63638;
+  border-radius: 50%;
+  animation: atlt-lang-loading-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes atlt-lang-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.atlt-provider-card.is-disabled.atlt-provider-card--chrome-downloading,.atlt-provider-card.is-disabled.atlt-provider-card--chrome-error{opacity:1}.atlt-provider-card.is-disabled.atlt-provider-card--chrome-downloading .atlt-provider-card__docs,.atlt-provider-card.is-disabled.atlt-provider-card--chrome-downloading .atlt-provider-card__top,.atlt-provider-card.is-disabled.atlt-provider-card--chrome-error .atlt-provider-card__docs,.atlt-provider-card.is-disabled.atlt-provider-card--chrome-error .atlt-provider-card__top{opacity:.62}.atlt-provider-card--chrome-downloading{pointer-events:auto}
+.ChromeAiTranslator-translation-info { text-align: center; margin: 10px 0; }
+.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] { max-width: calc(100vw - 40px); }
+.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] .ui-dialog-content { max-height: 70vh !important; overflow-y: auto; }
+.chrome-ai-translator-flags { cursor: pointer; overflow-wrap: anywhere; }
+div.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] .ui-dialog-content .atlt-tooltip-element {
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+}
+div.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] .ui-dialog-content .atlt-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #2271b1;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100000;
+}
+div.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] .ui-dialog-content .atlt-tooltip.atlt-tooltip-active {
+  visibility: visible;
+  opacity: 1;
+}
+div.ui-dialog[aria-describedby="atlt-chromeai-disabled-message-content"] .ui-dialog-content .atlt-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-top: 5px solid #2271b1;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
 }

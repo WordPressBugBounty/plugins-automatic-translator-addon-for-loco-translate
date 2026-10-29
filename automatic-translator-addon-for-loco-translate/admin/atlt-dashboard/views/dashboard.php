@@ -77,24 +77,34 @@
                         'url'         => 'https://locoaddon.com/docs/translate-plugin-theme-via-yandex-translate/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=yandex_ai_translations',
                     ],
                     [
-                        'key'         => 'openai',
-                        'logo'        => 'openai-logo.png',
-                        'alt'         => 'OpenAI',
-                        'title'       => __('OpenAI Translations', 'automatic-translator-addon-for-loco-translate'),
-                        'description' => __('Smart and fast AI translations.', 'automatic-translator-addon-for-loco-translate'),
-                        'icon'        => 'open-ai-translate.png',
-                        'is_pro'      => false,
-                        'url'         => 'https://locoaddon.com/docs/open-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=openai_ai_translations',
-                    ],
-                    [
                         'key'         => 'chrome',
                         'logo'        => 'chrome-built-in-ai-logo.png',
                         'alt'         => 'Chrome Built-in AI',
                         'title'       => __('Chrome Built-in AI', 'automatic-translator-addon-for-loco-translate'),
                         'description' => __('Real-time translations using Chrome AI.', 'automatic-translator-addon-for-loco-translate'),
                         'icon'        => 'chrome-ai-translate.png',
-                        'is_pro'      => true,
+                        'is_pro'      => false,
                         'url'         => 'https://locoaddon.com/docs/how-to-use-chrome-ai-auto-translations/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=chrome_ai_translations',
+                    ],
+                    [
+                        'key'         => 'edge',
+                        'logo'        => 'edge-built-in-ai-logo.png',
+                        'alt'         => 'Edge Built-in AI',
+                        'title'       => __('Edge Built-in AI', 'automatic-translator-addon-for-loco-translate'),
+                        'description' => __('Real-time translations using Edge AI.', 'automatic-translator-addon-for-loco-translate'),
+                        'icon'        => 'edge-ai-translate.png',
+                        'is_pro'      => false,
+                        'url'         => 'https://locoaddon.com/docs/auto-translate-via-microsoft-edge-ai/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=edge_ai_translations',
+                    ],
+                    [
+                        'key'         => 'openai',
+                        'logo'        => 'openai-logo.png',
+                        'alt'         => 'OpenAI',
+                        'title'       => __('OpenAI Translations', 'automatic-translator-addon-for-loco-translate'),
+                        'description' => __('Smart and fast AI translations.', 'automatic-translator-addon-for-loco-translate'),
+                        'icon'        => 'open-ai-translate.png',
+                        'is_pro'      => true,
+                        'url'         => 'https://locoaddon.com/docs/open-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=openai_ai_translations',
                     ],
                     [
                         'key'         => 'chatgpt',
@@ -135,10 +145,26 @@
                         'icon'        => 'deepl-translate.png',
                         'is_pro'      => true,
                         'url'         => 'https://locoaddon.com/docs/translate-via-deepl-translator/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=deepl_ai_translations',
+                    ],
+                    [
+                        'key'         => 'ollama',
+                        'logo'        => 'ollama-cloud-logo.svg',
+                        'alt'         => 'Ollama Cloud',
+                        'title'       => __('Ollama Cloud Translations', 'automatic-translator-addon-for-loco-translate'),
+                        'description' => __('Fast and accurate translations using Ollama Cloud.', 'automatic-translator-addon-for-loco-translate'),
+                        'icon'        => 'ollama-translate.png',
+                        'is_pro'      => true,
+                        'url'         => 'https://locoaddon.com/docs/ollama-cloud-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=ollama_ai_translations',
                     ]
                 ];
 
+                $atlt_user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
+
                 foreach ($atlt_ai_translations as $atlt_translation) {
+                    if (($atlt_translation['key'] === 'edge' && strpos($atlt_user_agent, 'Chrome') !== false && strpos($atlt_user_agent, 'Edg') === false)
+                        || ($atlt_translation['key'] === 'chrome' && strpos($atlt_user_agent, 'Edg') !== false)) {
+                        continue;
+                    }
                     $atlt_logo_filename    = isset($atlt_translation['logo']) ? sanitize_file_name($atlt_translation['logo']) : '';
                     $atlt_icon_filename    = isset($atlt_translation['icon']) ? sanitize_file_name($atlt_translation['icon']) : '';
                     $atlt_alt_text         = isset($atlt_translation['alt']) ? $atlt_translation['alt'] : '';
@@ -168,6 +194,9 @@
                                 alt="<?php echo esc_attr($atlt_alt_text); ?>">
                         </div>
                             <div class="atlt-switch-container">
+                                <?php if (in_array($atlt_provider_key, ['chrome', 'edge'], true)) : ?>
+                                    <a href="<?php echo esc_url(admin_url('admin.php?page=loco-atlt-dashboard&tab=settings')); ?>" class="atlt-dashboard-btn primary atlt-<?php echo esc_attr($atlt_provider_key); ?>-configure-button"><?php esc_html_e('Configure', 'automatic-translator-addon-for-loco-translate'); ?></a>
+                                <?php endif; ?>
                                 <?php if ($atlt_is_pro) { ?>
                                     <a
                                         class="atlt-pro-toggle-link"

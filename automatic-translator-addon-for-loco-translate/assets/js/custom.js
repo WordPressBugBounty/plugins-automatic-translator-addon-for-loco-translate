@@ -3,8 +3,7 @@
     const locoConf = window.locoConf;
     // get plugin configuration object.
     const configData = window.extradata;
-    const { ajax_url: ajaxUrl, nonce: nonce, ATLT_URL: ATLT_URL, extra_class: rtlClass, has_openai_api_key: hasOpenAiKey, atlt_dashboard_provider_toggles: atltDashboardProviderToggles = {} } = configData || {};
-    let openAISourceValues = {};
+    const { ajax_url: ajaxUrl, nonce: nonce, ATLT_URL: ATLT_URL, extra_class: rtlClass, atlt_dashboard_provider_toggles: atltDashboardProviderToggles = {} } = configData || {};
 
     window.ATLT = window.ATLT || {};
     window.ATLT.formatNumberShort = function (num) {
@@ -14,9 +13,13 @@
         if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
         return num;
     };
-    onLoad();
+    function hasTranslationLocale(conf) {
+        return !!(conf && conf.locale && typeof conf.locale.lang === 'string'
+            && conf.locale.lang.trim() !== '' && Array.isArray(conf.podata));
+    }
+
     function onLoad() {
-        if (locoConf && locoConf.conf) {
+        if (hasTranslationLocale(locoConf && locoConf.conf)) {
             const { conf } = locoConf;
             // get all string from loco translate po data object
             //  const allStrings = conf.podata.slice(1);
@@ -27,19 +30,19 @@
             const projectId = generateProjectId(project, locale);
             // create strings modal
             createStringsModal(projectId, 'yandex');
-            createStringsModal(projectId, 'openai');
+            if (atltDashboardProviderToggles.chrome !== false || atltDashboardProviderToggles.edge !== false) {
+                createStringsModal(projectId, 'ChromeAiTranslator');
+                addStringsInModal(allStrings, 'ChromeAiTranslator');
+            }
             addStringsInModal(allStrings, 'yandex');
-            addStringsInModal(allStrings, 'openai');
 
-            const filterstring = filterRawObject(allStrings);
-            openAISourceValues = Object.fromEntries(
-                filterstring.map((item, index) => [String(index + 1), String((item && item.source) || '').trim().replace(/\s+/g, ' ')])
-            );
         }
     }
 
     function initialize() {
-
+        if (!hasTranslationLocale(locoConf && locoConf.conf)) {
+            return;
+        }
         const { conf } = locoConf;
         const { locale, project } = conf;
         const langMapping = {
@@ -56,6 +59,15 @@
 
         //append auto translate settings model
         settingsModel();
+        bindBrowserAiEvents();
+        $('#ChromeAiTranslator_settings_btn, #EdgeAiTranslator_settings_btn').on('click', function () {
+            const $modal = $('#ChromeAiTranslator-widget-model');
+            closeProviderModal();
+            prepareProviderModal($modal, locale.lang, locale.label, 'ChromeAiTranslator', /Edg/.test(navigator.userAgent) ? 'Edge AI' : 'Chrome AI');
+            $modal.css('display', 'flex').hide().fadeIn('slow', function () {
+                if ($modal.find('.atlt_strings_body tr').length) $(document).trigger('atlt:chrome-ai-start');
+            });
+        });
 
         // on auto translate button click settings model
         $("#cool-auto-translate-btn").on("click", openSettingsModel);
@@ -65,10 +77,6 @@
 
         $("#atlt_yandex_translate_btn").on("click", function () {
             onYandexTranslateClick(locale, langMapping);
-        });
-
-        $("#atlt_openai_translate_btn").on("click", function () {
-            onOpenAITranslateClick(locale, langMapping);
         });
 
         // save string inside cache for later use
@@ -103,11 +111,12 @@
             printStringsInPopup(plainStrArr, type);
         } else {
             $("#ytWidget").hide();
-            $(".notice-container")
+            const $emptyModal = $(`.${type}-widget-container`);
+            $emptyModal.find(".notice-container")
                 .addClass('notice inline notice-warning atlt-modern-alert atlt-modern-alert--warning')
                 .show()
                 .html("There is no plain string available for translations.");
-            $(".atlt_string_container, .choose-lang, .translator-widget, .notice-info, .is-dismissible,.atlt_actions > .atlt_save_strings").hide();
+            $emptyModal.find(".atlt_string_container, .choose-lang, .translator-widget, .notice-info, .is-dismissible,.atlt_actions > .atlt_save_strings").hide();
         }
     }
 
@@ -157,19 +166,6 @@
 
     }
 
-    function onOpenAITranslateClick(locale, langMapping) {
-        const defaultcode = locale.lang || null;
-        const langugeName = locale.label || null;
-        const defaultlang = langMapping[defaultcode] || defaultcode;
-        let modelContainer = $(`div#atlt_strings_model_openai.openai-widget-container`);
-
-        closeProviderModal();
-        prepareProviderModal(modelContainer, defaultlang, langugeName, 'openai', 'OpenAI');
-        modelContainer.css("display", "flex").hide().fadeIn("slow", function () {
-            window.ATLT.openaiFlow.startOpenAITranslation(locale, modelContainer, openAISourceValues, ajaxUrl, nonce);
-        });
-
-    }
     // parse all translated strings and pass to save function
     function collectTranslatedRows(container) {
         const tableRows = container.find(".atlt_strings_table tbody tr");
@@ -495,6 +491,232 @@
         // append custom created button.
         locoActions.append(autoTranslateBtn);
     }
+    function bindBrowserAiEvents() {
+        $(document).off('atlt:chrome-config-error').on('atlt:chrome-config-error', markChromeProviderConfigError);
+        $(document).off('atlt:chrome-lang-download').on('atlt:chrome-lang-download', onChromeLangDownloadNeeded);
+        $(document).off('atlt:chrome-ai-ready').on('atlt:chrome-ai-ready', clearChromeProviderDownloadState);
+
+        $(document).off('click.atltChromeViewError').on('click.atltChromeViewError', '.atlt-provider-card__view-error', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const provider = $(this).closest('.atlt-provider-card').data('provider');
+            if (provider === 'edge') {
+                $('#atlt-edgeai-disabled-message').trigger('click');
+            } else {
+                $('#atlt-chromeai-disabled-message').trigger('click');
+            }
+        });
+
+        // In case the Chrome AI boot finished before these listeners were bound.
+        if (window.AtltChromeLangDownloadPending) {
+            onChromeLangDownloadNeeded(null, window.AtltChromeLangDownloadPending);
+        }
+    }
+
+
+    let chromeLangDownloadState = null;
+
+    function getChromeProviderCards() {
+        return $('#atlt-dialog .atlt-provider-card[data-provider="chrome"], #atlt-dialog .atlt-provider-card[data-provider="edge"]');
+    }
+
+    function onChromeLangDownloadNeeded(_e, data) {
+        // Don't reset if a download is already in progress.
+        if (chromeLangDownloadState && chromeLangDownloadState.started) {
+            markChromeProviderDownloading();
+            return;
+        }
+
+        chromeLangDownloadState = {
+            source: data && data.source,
+            target: data && data.target,
+            sourceLabel: (data && data.sourceLabel) || (data && data.source) || '',
+            targetLabel: (data && data.targetLabel) || (data && data.target) || '',
+            started: false,
+        };
+        markChromeProviderDownloading();
+
+        // If the provider modal is already open, the opening click already happened — start now if possible.
+        if (isProviderModalOpen()) {
+            startChromeLangDownloadIfNeeded();
+        }
+    }
+
+    function markChromeProviderDownloading() {
+        const $cards = getChromeProviderCards();
+        if (!$cards.length) {
+            return;
+        }
+
+        $cards.each(function () {
+            const $card = $(this);
+
+            $card.data('chrome-lang-downloading', true);
+            $card.removeData('chrome-config-error');
+            $card.addClass('is-disabled atlt-provider-card--chrome-downloading')
+                .removeClass('atlt-provider-card--chrome-error atlt-provider-card--error is-selected')
+                .attr('aria-disabled', 'true')
+                .attr('aria-checked', 'false')
+                .attr('tabindex', '-1')
+                .attr('data-provider-selectable', '0');
+
+            $card.find('.atlt-provider-card__view-error, .atlt-provider-card__lang-loading').remove();
+            $card.find('.atlt-provider-card__footer').append(`
+                <span class="atlt-provider-card__lang-loading" aria-busy="true" aria-live="polite">
+                    <span class="atlt-provider-card__lang-loading-text"><span class="atlt-provider-card__lang-loading-spinner" aria-hidden="true"></span>Loading…</span>
+                </span>
+            `);
+        });
+
+        refreshProviderStartButtonState();
+    }
+
+    function updateChromeLangDownloadProgress(pct) {
+        // Keep spinner, no percentage shown
+    }
+
+    function startChromeLangDownloadIfNeeded() {
+        if (!chromeLangDownloadState || chromeLangDownloadState.started) {
+            return;
+        }
+        if (!chromeLangDownloadState.source || !chromeLangDownloadState.target) {
+            return;
+        }
+        if (typeof ChromeAiTranslator === 'undefined' || typeof ChromeAiTranslator.startLanguagePackDownload !== 'function') {
+            return;
+        }
+
+        chromeLangDownloadState.started = true;
+        updateChromeLangDownloadProgress(0);
+
+        ChromeAiTranslator.startLanguagePackDownload(
+            chromeLangDownloadState.source,
+            chromeLangDownloadState.target,
+            (e) => {
+                const pct = Math.round((e && e.loaded ? e.loaded : 0) * 100);
+                updateChromeLangDownloadProgress(pct);
+            }
+        ).then((result) => {
+            if (result && result.ok) {
+                clearChromeProviderDownloadState();
+                $(document).trigger('atlt:chrome-ai-reinit');
+                return;
+            }
+
+            // Still downloading in the browser: keep waiting UI, then fall back to View Error if it never completes.
+            if (result && result.status === 'downloading') {
+                getChromeProviderCards().find('.atlt-provider-card__lang-loading-text').html('<span class="atlt-provider-card__lang-loading-spinner" aria-hidden="true"></span>Loading…');
+                // Poll availability a few times without requiring another gesture.
+                pollChromeLangDownloadReady(chromeLangDownloadState.source, chromeLangDownloadState.target, 0);
+                return;
+            }
+
+            failChromeLangDownload();
+        }).catch(() => {
+            failChromeLangDownload();
+        });
+    }
+
+    async function pollChromeLangDownloadReady(source, target, attempt) {
+        if (!chromeLangDownloadState) {
+            return;
+        }
+        if (attempt > 30) {
+            failChromeLangDownload();
+            return;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        if (!chromeLangDownloadState) {
+            return;
+        }
+
+        try {
+            const status = await ChromeAiTranslator.languagePairAvality(source, target);
+            if (status === 'available' || status === 'readily' || status === true) {
+                clearChromeProviderDownloadState();
+                $(document).trigger('atlt:chrome-ai-reinit');
+                return;
+            }
+            if (status === 'downloading' || status === 'downloadable' || status === 'after-download') {
+                pollChromeLangDownloadReady(source, target, attempt + 1);
+                return;
+            }
+            failChromeLangDownload();
+        } catch (err) {
+            failChromeLangDownload();
+        }
+    }
+
+    function failChromeLangDownload() {
+        const state = chromeLangDownloadState;
+        chromeLangDownloadState = null;
+
+        const failNotice = (typeof ChromeAiTranslator !== 'undefined' && ChromeAiTranslator.languagePackDownloadFailedNotice)
+            ? ChromeAiTranslator.languagePackDownloadFailedNotice(
+                state && state.source,
+                state && state.target,
+                state && state.sourceLabel,
+                state && state.targetLabel
+            )
+            : $('<span style="color:#ff4646;">Language pack download failed. Please reload and try again.</span>');
+
+        $(document).trigger('atlt:chrome-show-error', [failNotice]);
+    }
+
+    function clearChromeProviderDownloadState() {
+        chromeLangDownloadState = null;
+        window.AtltChromeLangDownloadPending = null;
+        const $cards = getChromeProviderCards();
+        $cards.each(function () {
+            const $card = $(this);
+            $card.removeData('chrome-lang-downloading');
+            $card.removeData('chrome-config-error');
+            $card.removeClass('is-disabled atlt-provider-card--chrome-downloading atlt-provider-card--chrome-error atlt-provider-card--error')
+                .attr('aria-disabled', 'false')
+                .attr('tabindex', '0')
+                .attr('data-provider-selectable', '1');
+            $card.find('.atlt-provider-card__view-error, .atlt-provider-card__lang-loading').remove();
+        });
+        $('#ChromeAiTranslator_settings_btn, #EdgeAiTranslator_settings_btn').show();
+        $('#atlt-chromeai-disabled-message, #atlt-edgeai-disabled-message').hide();
+        refreshProviderStartButtonState();
+    }
+
+    function markChromeProviderConfigError() {
+        const $cards = getChromeProviderCards();
+        if (!$cards.length) {
+            return;
+        }
+
+        $cards.each(function () {
+            const $card = $(this);
+            if ($card.data('chrome-config-error')) {
+                return;
+            }
+
+
+            $card.data('chrome-config-error', true);
+            $card.removeData('chrome-lang-downloading');
+            $card.addClass('is-disabled atlt-provider-card--chrome-error atlt-provider-card--error')
+                .removeClass('atlt-provider-card--chrome-downloading')
+                .attr('aria-disabled', 'true')
+                .attr('tabindex', '-1')
+                .attr('data-provider-selectable', '0');
+
+            $card.find('.atlt-provider-card__view-error, .atlt-provider-card__lang-loading').remove();
+            $card.find('.atlt-provider-card__footer').append(`
+                <button type="button" class="atlt-provider-card__view-error">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    View Error
+                </button>
+            `);
+        });
+
+        refreshProviderStartButtonState();
+    }
+
+
     function isProviderModalOpen() {
         return $("#atlt-provider-overlay").is(":visible");
     }
@@ -533,7 +755,7 @@
         }
         const $btn = $wrap.find("button").first();
         if ($btn.length) {
-            // when a provider isn't actually usable (e.g. missing API key).
+            // Do not start a disabled provider action.
             if ($btn.prop("disabled") || $btn.attr("aria-disabled") === "true") {
                 return null;
             }
@@ -583,6 +805,10 @@
         if (!$overlay.length) {
             return;
         }
+        if (!chromeLangDownloadState && window.AtltChromeLangDownloadPending) {
+            onChromeLangDownloadNeeded(null, window.AtltChromeLangDownloadPending);
+        }
+        startChromeLangDownloadIfNeeded();
         $("body").addClass("atlt-provider-modal-open");
         $overlay.css("display", "flex").hide().fadeIn(120);
 
@@ -659,16 +885,11 @@
         if ($modal.hasClass('yandex-widget-container')) {
             destroyYandexTranslator();
         }
-        if ($modal.hasClass('openai-widget-container')) {
-            const stopHandler = $modal.data('atlt-openai-stop-handler');
-            if (typeof stopHandler === 'function') {
-                stopHandler();
-            }
-        }
+        if ($modal.hasClass('ChromeAiTranslator-widget-container')) $(document).trigger('atlt:chrome-ai-cancel');
         $modal.fadeOut("slow");
     }
 
-    // String translate modal close handlers (works for Yandex + OpenAI modals)
+    // String translate modal close handlers
     $(window).on('click', function (event) {
         const modal = event.target;
         if (modal && modal.classList && modal.classList.contains('atlt_custom_model')) {
@@ -696,28 +917,21 @@
                     const sourceText = element.source.trim();
 
                     if (sourceText !== '') {
-                        if ((type === "yandex") || (key <= 2500)) {
-                            const $row = $('<tr></tr>').attr('id', String(key));
-                            $row.append($('<td></td>').text(index));
-                            $row.append(
-                                $('<td></td>').addClass('notranslate source').text(sourceText)
-                            );
+                        const $row = $('<tr></tr>').attr('id', String(key));
+                        $row.append($('<td></td>').text(index));
+                        $row.append(
+                            $('<td></td>').addClass('notranslate source').text(sourceText)
+                        );
+                        $row.append(
+                            $('<td></td>')
+                                .attr('translate', 'yes')
+                                .addClass('target translate')
+                                .text(sourceText)
+                        );
 
-                            if (type === "yandex") {
-                                $row.append(
-                                    $('<td></td>')
-                                        .attr('translate', 'yes')
-                                        .addClass('target translate')
-                                        .text(sourceText)
-                                );
-                            } else {
-                                $row.append($('<td></td>').addClass('target translate'));
-                            }
-
-                            $tbody.append($row);
-                            index++;
-                            totalTChars += sourceText.length;
-                        }
+                        $tbody.append($row);
+                        index++;
+                        totalTChars += sourceText.length;
                     }
                 }
             }
@@ -735,7 +949,9 @@
             chatgpt: extradata['chatGPT_preview'],
             gemini: extradata['geminiAI_preview'],
             openai: extradata['openai_preview'],
+            ollama: extradata['ollama_preview'],
             chrome: extradata['chromeAi_preview'],
+            edge: extradata['edgeAi_preview'],
             docs: extradata['document_preview'],
             error: extradata['error_preview'],
         };
@@ -761,16 +977,12 @@
                 key: 'openai',
                 name: 'OpenAI Translate',
                 icon: 'openai',
-                info: 'https://locoaddon.com/docs/pro-plugin/how-to-use-open-ai-to-translate-plugins-or-themes/',
-                btn: `${hasOpenAiKey
-                    ? `<button id="atlt_openai_translate_btn" class="atlt-provider-btn translate">Translate</button>`
-                    : `<button id="atlt_openai_btn" class="atlt-provider-btn error" disabled aria-disabled="true" title="Add an OpenAI API key to enable OpenAI translations">${ERROR_ICON}API Key Required</button>`}`,
+                info: 'https://locoaddon.com/docs/pro-plugin/how-to-use-open-ai-to-translate-plugins-or-themes/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_openai_logo',
+                btn: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_openai" target="_blank"><button id="atlt_openai_btn" class="atlt-provider-btn error">${ERROR_ICON}Buy Pro</button></a>`,
                 doc: `${url}open-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_openai`,
-                enabled: atltDashboardProviderToggles['openai'] !== false,
-                selectable: hasOpenAiKey,
-                cta: hasOpenAiKey
-                    ? ''
-                    : '<a href="admin.php?page=loco-atlt-dashboard&tab=settings" target="_blank" class="atlt-provider-card__buypro atlt-provider-card__buypro--info" rel="noopener noreferrer">Add API Key</a>'
+                enabled: true,
+                selectable: false,
+                cta: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_openai" target="_blank" class="atlt-provider-card__buypro" rel="noopener noreferrer">Buy Pro</a>`
             },
             {
                 key: 'google',
@@ -784,21 +996,10 @@
                 cta: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_google" target="_blank" class="atlt-provider-card__buypro" rel="noopener noreferrer">Buy Pro</a>`
             },
             {
-                key: 'chrome',
-                name: 'Chrome Built-in AI',
-                icon: 'chrome',
-                info: 'https://developer.chrome.com/docs/ai/translator-api',
-                btn: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_chrome" target="_blank"><button id="ChromeAiTranslator_settings_btn" class="atlt-provider-btn error">${ERROR_ICON}Buy Pro</button></a>`,
-                doc: `${url}how-to-use-chrome-ai-auto-translations/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_chrome`,
-                enabled: true,
-                selectable: false,
-                cta: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_chrome" target="_blank" class="atlt-provider-card__buypro" rel="noopener noreferrer">Buy Pro</a>`
-            },
-            {
                 key: 'chatgpt',
                 name: 'ChatGPT Translate',
                 icon: 'chatgpt',
-                info: 'https://locoaddon.com/docs/chatgpt-ai-translations-wordpress/',
+                info: 'https://locoaddon.com/docs/chatgpt-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_chatgpt_logo',
                 btn: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_chatgpt" target="_blank"><button id="atlt_chatGPT_btn" class="atlt-provider-btn error">${ERROR_ICON}Buy Pro</button></a>`,
                 doc: `${url}chatgpt-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_chatgpt`,
                 enabled: true,
@@ -809,12 +1010,23 @@
                 key: 'gemini',
                 name: 'Gemini AI Translate',
                 icon: 'gemini',
-                info: 'https://locoaddon.com/docs/pro-plugin/how-to-use-gemini-ai-to-translate-plugins-or-themes/',
+                info: 'https://locoaddon.com/docs/pro-plugin/how-to-use-gemini-ai-to-translate-plugins-or-themes/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_gemini_logo',
                 btn: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_gemini" target="_blank"><button id="atlt_geminiAI_btn" class="atlt-provider-btn error">${ERROR_ICON}Buy Pro</button></a>`,
                 doc: `${url}gemini-ai-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_gemini`,
                 enabled: true,
                 selectable: false,
                 cta: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_gemini" target="_blank" class="atlt-provider-card__buypro" rel="noopener noreferrer">Buy Pro</a>`
+            },
+            {
+                key: 'ollama',
+                name: 'Ollama Cloud',
+                icon: 'ollama',
+                info: `${url}ollama-cloud-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_ollama`,
+                btn: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_ollama" target="_blank" rel="noopener noreferrer"><button id="atlt_ollama_btn" class="atlt-provider-btn error">${ERROR_ICON}Buy Pro</button></a>`,
+                doc: `${url}ollama-cloud-translations-wordpress/?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_ollama`,
+                enabled: true,
+                selectable: false,
+                cta: `<a href="${pricingUrl}?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=popup_ollama" target="_blank" class="atlt-provider-card__buypro" rel="noopener noreferrer">Buy Pro</a>`
             },
             {
                 key: 'deepl',
@@ -829,6 +1041,23 @@
             }
         ];
 
+        const browserType = /Edg/.test(navigator.userAgent) ? 'edge' : /Chrome/.test(navigator.userAgent) ? 'chrome' : '';
+        let browserProviderIndex = 1;
+        for (const key of (browserType ? [browserType] : ['chrome', 'edge'])) {
+            const name = key === 'edge' ? 'Edge' : 'Chrome';
+            const buttonId = key === 'edge' ? 'EdgeAiTranslator_settings_btn' : 'ChromeAiTranslator_settings_btn';
+            const browserDocsUrl = url + (key === 'edge' ? 'auto-translate-via-microsoft-edge-ai/' : 'how-to-use-chrome-ai-auto-translations/') + '?utm_source=atlt_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_' + key;
+            rows.splice(browserProviderIndex++, 0, {
+                key, name: name + ' Built-in AI', icon: key,
+                info: browserDocsUrl,
+                doc: browserDocsUrl,
+                enabled: atltDashboardProviderToggles[key] !== false,
+                selectable: true,
+                cta: '',
+                btn: '<button id="' + buttonId + '" class="atlt-provider-btn translate">Translate</button>' +
+                    '<button id="atlt-' + key + 'ai-disabled-message" class="atlt-provider-btn error" style="display:none">View Error</button>'
+            });
+        }
         const enabledRows = rows.filter((row) => row.enabled !== false);
         const hiddenActionsHtml = enabledRows.map((row) => `
             <div class="atlt-hidden-action" data-provider="${escapeHtml(row.key)}">${row.btn}</div>
@@ -882,7 +1111,7 @@
         // Set wrapper, header, and body classes based on widgetType
         let { wrapperCls, headerCls, bodyCls, footerCls } = getWidgetClasses(widgetType);
         let modelHTML = `
-            <div id="atlt_strings_model_${widgetType}" class="modal atlt_custom_model  ${wrapperCls} ${rtlClass}">
+            <div id="${widgetType === 'ChromeAiTranslator' ? 'ChromeAiTranslator-widget-model' : 'atlt_strings_model_' + widgetType}" class="modal atlt_custom_model  ${wrapperCls} ${rtlClass}">
                 <div class="modal-content">
                     ${modelHeaderHTML(widgetType, headerCls)}   
                     ${modelBodyHTML(widgetType, bodyCls)}   
@@ -894,7 +1123,7 @@
         $projectInput.val(projectId);
         $modal.find('.modal-content').prepend($projectInput);
         const langName = localStorage.getItem('langName') || 'Selected Language';
-        const providerLabel = widgetType === 'yandex' ? 'Yandex' : 'OpenAI';
+        const providerLabel = widgetType === 'ChromeAiTranslator' ? 'Browser AI' : 'Yandex';
         $modal.find(`.${widgetType}-translation-info`)
             .text(`Translating Strings into ${langName} Using ${providerLabel}`);
         $('body').append($modal);
@@ -907,12 +1136,11 @@
         let bodyCls = '';
         let footerCls = '';
         switch (widgetType) {
-            case 'openai':
-                wrapperCls = 'openai-widget-container';
-                headerCls = 'openai-widget-header';
-                bodyCls = 'openai-widget-body';
-                footerCls = 'openai-widget-footer';
-
+            case 'ChromeAiTranslator':
+                wrapperCls = 'ChromeAiTranslator-widget-container';
+                headerCls = 'ChromeAiTranslator-widget-header';
+                bodyCls = 'ChromeAiTranslator-widget-body';
+                footerCls = 'ChromeAiTranslator-widget-footer';
                 break;
             case 'yandex':
             default:
@@ -1014,15 +1242,16 @@
 
     // Translator widget HTML
     function translatorWidget(widgetType) {
+        if (widgetType === 'ChromeAiTranslator') return '<div id="chrome_ai_translator_element" style="display:none" aria-hidden="true"></div>';
         if (widgetType === "yandex") {
             return `
                 <div id="ytWidget" style="display:none"></div>`;
         }
-        if (widgetType === "openai") {
-            return `
-                <div id="openaiWidget" style="display:none"></div>`;
-        }
     }
+    // Create the container after constants are initialized and before widget.js
+    // looks it up during its own initialization.
+    onLoad();
+
     // oninit
     $(document).ready(function () {
         initialize();

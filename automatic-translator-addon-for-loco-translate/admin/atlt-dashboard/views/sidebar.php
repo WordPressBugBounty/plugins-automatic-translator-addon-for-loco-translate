@@ -55,6 +55,8 @@
                 'geminiai'  => 'Gemini AI',
                 'yandex'  => 'Yandex',
                 'chrome'  => 'Chrome AI',
+                'chrome-ai' => 'Chrome AI',
+                'edge-ai' => 'Edge AI',
                 'chatgpt' => 'ChatGPT',
             ];
              $atlt_service_provider_labels = array_map( static function( $key ) use ( $atlt_service_provider_label_map ) {

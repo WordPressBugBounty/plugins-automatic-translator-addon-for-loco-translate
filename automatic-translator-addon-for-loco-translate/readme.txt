@@ -3,10 +3,10 @@ Contributors: narinder-singh, satindersingh, coolplugins
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: AI translation, google translate, translate, chatgpt, multilingual
 Requires at least:5.0
-Tested up to: 7.1
+Tested up to: 7.1.4
 Requires PHP: 7.2
 Loco Translate Tested Up to: 2.8.9
-Stable tag: 2.7.7
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ LocoAI - Auto Translate For Loco Translate is a powerful tool for developers loo
 
 ### LocoAI - Auto Translate For Loco Translate
 
-**[LocoAI - Auto Translate For Loco Translate](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=top_description)** is a WordPress plugin extension that enhances the functionality of the popular Loco Translate plugin by adding automatic translation capabilities using third-party machine translation services like **Yandex Translate**, and **OpenAI**.
+**[LocoAI - Auto Translate For Loco Translate](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=top_description)** is a WordPress plugin extension that enhances the functionality of the popular Loco Translate plugin by adding automatic translation capabilities using third-party translation services like **Yandex Translate** and **Chrome/Edge built-in AI**.
 
 https://www.youtube.com/watch?v=K-sbHa_e7bA
 
@@ -26,7 +26,7 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 
 ### Key Features
 
-* **AI-powered Translators:** Support advanced AI-powered translators like Yandex Translate, and OpenAI to provide highly accurate, natural, and context-aware translations without any paid API.
+* **Automatic Translation:** Translate plugin and theme strings using the Yandex Translate widget, Chrome and Edge built-in AI  without a paid API. 
 
 * **Enhanced Accuracy:** This addon supports advanced AI-powered and machine translators for improved accuracy and context understanding.
 
@@ -47,19 +47,21 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 #### Free License
 
 ✅ **Yandex Translate Widget Support**: Available
-✅ **Unlimited Free Translations**: Available (Only via Yandex)
-✅ **API Key Required**: Not Required (Yandex Widget Support)
-✅ **OpenAI Translation Support**: Available
+✅ **Chrome Built-in AI Support**: Available
+✅ **Edge built-in AI Support**: Available
+✅ **Unlimited Free Translations**: Available (Yandex, Chrome AI, and Edge AI)
+✅ **API Key Required**: Not Required (Yandex, Chrome AI, and Edge AI)
+❌ **OpenAI Translation Support**: Pro Only
+❌ **Ollama Cloud Translation Support**: Pro Only
 ❌ **Google Translate Widget Support**: Not Available
 ❌ **DeepL Doc Translation Support**: Not Available
 ❌ **Premium Support**: Not Available
 ❌ **ChatGPT Translation Support**: Not Available
 ❌ **Gemini Translation Support**: Not Available
-❌ **Chrome AI Translation Support**: Not Available
-❌ **Edge Built-in AI Translation Support**: Not Available
 
 #### Premium License
 
+✅ **Yandex Translate Widget Support**: Available
 ✅ **Chrome Built-in AI Translation Support**: Available
 ✅ **Edge Built-in AI Translation Support**: Available
 ✅ **ChatGPT Translation Support**: Available
@@ -68,16 +70,17 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 ✅ **DeepL Doc Translation Support (API Key Required)**: Available
 (Limited free docs translations/day or purchase DeepL Pro)
 ✅ **OpenAI Translation Support (API Key Required)**: Available
+✅ **Ollama Cloud Translation Support (API Key Required)**: Available
 ✅ **Unlimited Free Translations**: Available
 ✅ **Translation Context & Tone (Pro)**: Improve translation accuracy by adding your business context, tone, and target audience. This helps generate translations that match your brand voice and sound more natural and relevant to your users.
-✅ **Premium Support**: **[Quick Support](https://coolplugins.net/support?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=support&utm_content=premium_support)**
+✅ **Premium Support**: **[Quick Support](https://locoaddon.com/support/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=support&utm_content=premium_support)**
 **(Support time:- 24-48 hours)**
 
 **[Upgrade to Pro!](https://locoaddon.com/pricing/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=buy_pro)**
 
 > **Note:** API usage charges, quotas, and limits are determined by the selected translation provider.
 
-> **Important Notice:** This addon only provides settings to use third-party auto-translation widgets and services **(Yandex, Google, DeepL, Gemini, OpenAI, Chrome AI, ChatGPT etc.)**, it does not provide any translation service. So we don't guarantee 100% correctness, please check all translated text carefully before making it live on your production site. If any auto-translate provider stops providing auto-translation widgets or services in the future, in that case, the plugin will not support that translation provider.
+> **Important Notice:** This addon provides integrations with translation widgets and services **(Yandex, Google, DeepL, Gemini, OpenAI, Ollama Cloud, Chrome AI, Edge AI, and ChatGPT)**; it does not provide a translation service. Yandex and Chrome/Edge built-in AI are available in both Free and Pro. OpenAI, Ollama Cloud, Google, DeepL, Gemini, and ChatGPT integrations require Pro. Please check translated text carefully before making it live. If a provider stops offering its widget or service, the addon may no longer support that provider.
 
 ### Check out our other advanced Automatic Translate Addons
 
@@ -87,7 +90,7 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 
 * **[Linguator – Multilingual AI Translation](https://wordpress.org/plugins/translate-words/)** is a powerful multilingual plugin that helps you create and manage multilingual content on your WordPress website. Easily translate your **posts, pages, menus,** and **categories** into different languages using AI and connect with visitors worldwide.
 
-* **[AutoMLP – AI Translation for WPML](https://locoaddon.com/?utm_source=tpa_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=atlt_check_out)** is WPML automatic translation addon. It allows you to translate your WordPress website using different AI services like OpenAI, Google Gemini, or Chrome AI at low cost.
+* **[AutoMLP – AI Translation for WPML](https://coolplugins.net/product/automlp-ai-translation-for-wpml/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=automlp_check_out)** is WPML automatic translation addon. It allows you to translate your WordPress website using different AI services like OpenAI, Google Gemini, or Chrome AI at low cost.
 
 * **[Toolkit for Polylang – Translation Inspector & Duplicate Content](https://wordpress.org/plugins/duplicate-content-addon-for-polylang/)** is a powerful addon for Polylang that scans and manages your Polylang website for missing translations, outdated content, URLs & routing, site setup, Elementor translation, and more issues from one place.
 
@@ -96,7 +99,7 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 ### Special THANKS!
 
 Special thanks to the famous **[Loco Translate](https://wordpress.org/plugins/loco-translate/)** plugin author, **Tim Whitlock**, for creating an awesome plugin for translations and also thanks to Yandex for providing a translate widget for websites.
-All automatic translations are powered by third-party auto-translate providers(**Google, Yandex, DeepL, Gemini, OpenAI, ChatGPT, or Chrome built-in AI**), so we don't guarantee 100% correctness. Please check all translated text carefully before making it live on your production site.
+Automatic translations use **Yandex, Chrome built-in AI, or Edge built-in AI** in the free plugin. Pro also supports **OpenAI, Ollama Cloud, Google, DeepL, Gemini, and ChatGPT**. Please check all translated text carefully before making it live on your production site.
 
 
 ### Important Links & Information
@@ -114,9 +117,9 @@ All automatic translations are powered by third-party auto-translate providers(*
 
 2. Activate the plugin through **Plugins >> Installed Plugin** menu in WordPress
 
-4. Now edit any plugin or theme language file using the Loco built-in editor, you will find an auto translator button at the top to quickly translate all translatable strings with one click using Yandex Translate Widget.
+3. Edit a plugin or theme language file in the Loco Translate editor. Click Auto Translate and choose Yandex Translate, Chrome built-in AI, or Edge built-in AI. Browser AI requires a compatible desktop browser, a secure connection, and support for the selected language pair.
 
-5. If you want to use Google Translate Widget, DeepL Doc Translator, Chrome AI, ChatGPT, or Gemini for translation then you need to purchase [premium license key](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=premium_license_key).
+4. To use OpenAI, Ollama Cloud, Google Translate, DeepL, ChatGPT, or Gemini integrations, install the Pro plugin and activate a [premium license key](https://locoaddon.com/pricing/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=premium_license_key).
 
 == Frequently Asked Questions ==
 
@@ -124,9 +127,7 @@ All automatic translations are powered by third-party auto-translate providers(*
 No, this plugin only translates plugin and themes strings automatically. To translate page content automatically, you can try the **[AI Translation for TranslatePress](https://coolplugins.net/product/automatic-translate-addon-for-translatepress-pro/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=tpa_faqs)** Or **[AutoPoly - AI Translation For Polylang](https://coolplugins.net/product/automatic-translations-for-polylang/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=atfp_faqs)**.
 
 = Is there any translation limit? =
-There is no limit.
-Free license users can translate unlimited characters only via the Yandex Page Translate Widget.
-Premium license Premium users can use Google, DeepL, ChatGPT, Chrome built-in AI, and Gemini AI for translations, with no character limits! Plus, priority support ensures you get help fast if you need it.
+The addon does not impose a character limit. Free users can use Yandex Translate, Chrome built-in AI, and Edge built-in AI. Pro adds OpenAI, Ollama Cloud, Google Translate, DeepL, ChatGPT, and Gemini integrations, plus priority support. Provider quotas, charges, browser support, and language availability still apply.
 
 = What are the benefits of using ChatGPT for translations? =
 ChatGPT excels in understanding context and generating natural-sounding translations. It's particularly good at handling complex phrases and maintaining the intended tone and meaning of the original text.
@@ -138,19 +139,25 @@ Gemini AI uses advanced deep learning techniques to provide translations that ar
 Yes, to access Gemini AI translations, you will need to obtain API key.
 
 = Do I need any API key to use ChatGPT translations? =
-No, you can use ChatGPT translations for free by visiting the ChatGPT website.
+The ChatGPT workflow in the Pro plugin does not require an API key. This integration is available only in Pro.
+
+= Which edition supports OpenAI and Ollama Cloud? =
+OpenAI and Ollama Cloud translation integrations are available only in Pro and require a provider API key. The free plugin displays these providers with Pro upgrade links.
+
+= Are Chrome and Edge built-in AI available in the free plugin? =
+Yes. Yandex Translate, Chrome built-in AI, and Edge built-in AI are available in both Free and Pro. Browser AI does not need a provider API key, but requires a compatible desktop browser, a secure connection, and language packs for the selected language pair.
 
 = How can this addon make my translations easier?
 With one-click machine translations, this addon allows you to quickly and efficiently translate your plugins and themes, saving time and effort on multilingual projects!
 
 = What makes the premium version worth it?
-Premium users can use Google Chrome AI, Google Translate Widget, DeepL, ChatGPT, and Gemini AI for translations, with no character limits! Plus, priority support ensures you get help fast if you need it.
+Pro adds OpenAI, Ollama Cloud, Google Translate, DeepL, ChatGPT, and Gemini integrations, translation context and tone settings, and priority support. Yandex Translate and Chrome/Edge built-in AI are included in both editions. Provider usage charges and quotas may apply.
 
 = Can I edit translations easily?
 Absolutely! You can refine any translated strings in Loco Translate's editor, allowing you to perfect your content's tone and accuracy.
 
 = Is any technical setup required?
-Not at all! Just install the addon alongside Loco Translate, and you're ready to start translating. No API keys required for Yandex Translation (Free plugin)!
+Install the addon alongside Loco Translate to use Yandex without an API key. Chrome/Edge built-in AI also works without a provider API key, but requires browser setup, a secure connection, and supported language packs. Pro integrations such as OpenAI, Ollama Cloud, Gemini, and DeepL require their own API keys.
 
 = Will my content's original style and meaning be preserved?
 Yes, both ChatGPT and Gemini AI are designed to maintain the original tone and meaning, resulting in natural, coherent translations that match your content perfectly.
@@ -168,6 +175,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+= Version 2.8.0 - 29/10/2026 =
+* **Added:** Support for Chrome Built-in AI.
+* **Added:** Support for Edge Built-in AI.
+* **Improved:** Overall plugin performance and compatibility.
+* **Tested Upto:** WordPress 7.1.4.
+
 = Version 2.7.7 - 07/10/2026 =
 * **Added:** Test Connection button for AI Translation Providers.
 

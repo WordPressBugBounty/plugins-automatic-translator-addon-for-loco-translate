@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LocoAI – Auto Translate for Loco Translate\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-19 05:04+0000\n"
+"POT-Creation-Date: 2026-10-29 07:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -33,7 +33,7 @@ msgid "%1$d min %2$d sec"
 msgstr ""
 
 #. %1$s: Click Here link, %2$s: API provider name like OpenAI or Gemini
-#: admin/atlt-dashboard/views/settings.php:334
+#: admin/atlt-dashboard/views/settings.php:162
 #, php-format
 msgid "%1$s to See How to Generate %2$s API Key"
 msgstr ""
@@ -47,34 +47,31 @@ msgstr ""
 msgid "0"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:229
-#: admin/atlt-dashboard/views/sidebar.php:245
+#: admin/atlt-dashboard/views/sidebar.php:231
+#: admin/atlt-dashboard/views/sidebar.php:247
 msgid "Activate"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:234
+#: admin/atlt-dashboard/views/sidebar.php:236
 msgid "Activated"
 msgstr ""
 
 #. %1$s: API provider name like OpenAI or Gemini, %2$s: Pro link
-#: admin/atlt-dashboard/views/settings.php:273
+#: admin/atlt-dashboard/views/settings.php:129
 #, php-format
 msgid "Add %1$s API key %2$s"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:373
+#: includes/class-atlt-assets.php:143
+msgid ""
+"Add the target translation language in your browser settings to download the "
+"translation model."
+msgstr ""
+
+#: admin/atlt-dashboard/views/settings.php:201
 msgid ""
 "Add your business context, tone, and audience details so translations match "
 "your brand voice and improve accuracy."
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:248
-msgid "AI authentication class is not available."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:174
-#: includes/class-atlt-settings-service.php:227
-msgid "AI client is not available."
 msgstr ""
 
 #: includes/class-atlt-addons-helper.php:220
@@ -89,11 +86,15 @@ msgstr ""
 msgid "AI Translations"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:32
+#: admin/atlt-dashboard/views/free-vs-pro.php:34
 msgid "AI Translator Support (Gemini)"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:29
+#: admin/atlt-dashboard/views/free-vs-pro.php:32
+msgid "AI Translator Support (Ollama Cloud)"
+msgstr ""
+
+#: admin/atlt-dashboard/views/free-vs-pro.php:31
 msgid "AI Translator Support (OpenAI)"
 msgstr ""
 
@@ -115,7 +116,7 @@ msgstr ""
 #. Description of the plugin
 msgid ""
 "Auto translation addon for Loco Translate – translate plugin & theme strings "
-"using Yandex Translate."
+"using Yandex Translate and Chrome/Edge built-in AI."
 msgstr ""
 
 #: admin/atlt-dashboard/views/sidebar.php:9
@@ -147,37 +148,63 @@ msgstr ""
 msgid "B+"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:103
+#: admin/atlt-dashboard/views/dashboard.php:113
 msgid "ChatGPT Translations"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:33
+#: admin/atlt-dashboard/views/free-vs-pro.php:35
 msgid "ChatGPT Translator Support"
 msgstr ""
 
-#: automatic-translator-addon-for-loco-translate.php:389
-#: automatic-translator-addon-for-loco-translate.php:397
+#: automatic-translator-addon-for-loco-translate.php:282
+#: automatic-translator-addon-for-loco-translate.php:290
 msgid "Cheatin&#8217; huh?"
+msgstr ""
+
+#: includes/class-atlt-assets.php:138
+msgid "Checking your browser…"
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:25
 msgid "Choose the language for translation."
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:93
+#: includes/class-atlt-assets.php:146
+msgid "Chrome AI is currently unavailable"
+msgstr ""
+
+#: includes/class-atlt-assets.php:140
+msgid "Chrome AI is Ready"
+msgstr ""
+
+#: includes/class-atlt-assets.php:148
+msgid "Chrome AI needs a secure (HTTPS) connection"
+msgstr ""
+
+#: includes/class-atlt-assets.php:136
+msgid "Chrome AI Setup"
+msgstr ""
+
+#: includes/class-atlt-assets.php:164
+msgid ""
+"Chrome AI translation needs Chrome or Edge on desktop (version 138+). It "
+"doesn’t run on mobile phones or tablets."
+msgstr ""
+
+#: admin/atlt-dashboard/views/dashboard.php:83
 msgid "Chrome Built-in AI"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:31
+#: admin/atlt-dashboard/views/free-vs-pro.php:29
 msgid "Chrome Built-in AI Support"
 msgstr ""
 
 #: admin/feedback/cpfm-common-notice.php:213
-#: admin/atlt-dashboard/views/settings.php:336
+#: admin/atlt-dashboard/views/settings.php:164
 msgid "Click Here"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:400
+#: admin/atlt-dashboard/views/settings.php:228
 msgid "Click here"
 msgstr ""
 
@@ -193,11 +220,8 @@ msgid ""
 "translation needs."
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:216
-msgid ""
-"Configure your settings for the LocoAI to optimize your translation "
-"experience. Enter your API keys and manage your preferences for seamless "
-"integration."
+#: admin/atlt-dashboard/views/dashboard.php:198
+msgid "Configure"
 msgstr ""
 
 #: includes/class-atlt-admin-dashboard.php:102
@@ -220,11 +244,11 @@ msgstr ""
 msgid "Dashboard navigation"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:34
+#: admin/atlt-dashboard/views/free-vs-pro.php:36
 msgid "DeepL Doc Translator Support"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:133
+#: admin/atlt-dashboard/views/dashboard.php:143
 msgid "DeepL Translations"
 msgstr ""
 
@@ -232,33 +256,57 @@ msgstr ""
 msgid "document"
 msgstr ""
 
+#: includes/class-atlt-assets.php:161
+msgid "Done in {ms} ms · on-device · no data left your browser"
+msgstr ""
+
+#: includes/class-atlt-assets.php:144
+msgid "Downloading language model…"
+msgstr ""
+
 #: admin/atlt-dashboard/views/free-vs-pro.php:16
 msgid "Dynamic Content"
 msgstr ""
 
-#: includes/class-atlt-openai-translator.php:280
-msgid "Error during OpenAI translation."
+#: admin/atlt-dashboard/views/dashboard.php:93
+msgid "Edge Built-in AI"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:380
+#: admin/atlt-dashboard/views/free-vs-pro.php:30
+msgid "Edge Built-in AI Support"
+msgstr ""
+
+#: includes/class-atlt-assets.php:150
+msgid "Enable Chrome AI"
+msgstr ""
+
+#: admin/atlt-dashboard/views/settings.php:208
 msgid ""
 "Example: We run a business website. Keep the tone simple and professional. "
 "Audience includes customers and business users. Focus on keywords like "
 "services, pricing, and solutions."
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:266
+#: admin/atlt-dashboard/views/sidebar.php:268
 msgid ""
 "Facing any issue with AI translation? Create a support thread and our team "
 "will assist you."
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:104
+#: admin/atlt-dashboard/views/dashboard.php:114
 msgid "Fast and accurate ChatGPT translations."
+msgstr ""
+
+#: admin/atlt-dashboard/views/dashboard.php:154
+msgid "Fast and accurate translations using Ollama Cloud."
 msgstr ""
 
 #: admin/atlt-dashboard/views/free-vs-pro.php:18
 msgid "Free"
+msgstr ""
+
+#: includes/class-atlt-assets.php:137
+msgid "Free on-device translation."
 msgstr ""
 
 #: admin/atlt-dashboard/views/free-vs-pro.php:6
@@ -269,51 +317,27 @@ msgstr ""
 msgid "Free vs Pro"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:113
+#: admin/atlt-dashboard/views/dashboard.php:123
 msgid "Gemini AI Translations"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:268
+#: admin/atlt-dashboard/views/sidebar.php:270
 msgid "Get Support →"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:30
+#: includes/class-atlt-assets.php:139
+msgid "Give us a second while we detect Chrome AI support."
+msgstr ""
+
+#: admin/atlt-dashboard/views/free-vs-pro.php:33
 msgid "Google Translate Widget Support"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:123
+#: admin/atlt-dashboard/views/dashboard.php:133
 msgid "Google Translations"
 msgstr ""
 
-#: includes/class-atlt-settings-service.php:95
-msgid "gpt-4o-mini (Fast & Cheap)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:93
-msgid "gpt-5-mini (Fast)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:94
-msgid "gpt-5-nano (Cheapest)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:92
-msgid "gpt-5.2 (Balanced)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:91
-msgid "gpt-5.3-chat-latest (Recommended)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:89
-msgid "gpt-5.4 (Best Quality)"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:90
-msgid "gpt-5.4-pro (Highest Accuracy)"
-msgstr ""
-
-#: admin/atlt-dashboard/views/sidebar.php:273
+#: admin/atlt-dashboard/views/sidebar.php:275
 msgid "Happy with LocoAI? ✨"
 msgstr ""
 
@@ -321,14 +345,14 @@ msgstr ""
 msgid "Help Improve Plugins"
 msgstr ""
 
-#: automatic-translator-addon-for-loco-translate.php:122
-#: admin/atlt-dashboard/views/settings.php:394
+#: automatic-translator-addon-for-loco-translate.php:121
+#: admin/atlt-dashboard/views/settings.php:222
 msgid ""
 "Help us make this plugin more compatible with your site by sharing non-"
 "sensitive site data."
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:134
+#: admin/atlt-dashboard/views/dashboard.php:144
 msgid "High-quality and accurate DeepL translations."
 msgstr ""
 
@@ -377,11 +401,11 @@ msgid ""
 "%4$s</a>"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:245
+#: admin/atlt-dashboard/views/sidebar.php:247
 msgid "Install"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:124
+#: admin/atlt-dashboard/views/dashboard.php:134
 msgid "Instant translations using Google tools."
 msgstr ""
 
@@ -389,28 +413,8 @@ msgstr ""
 msgid "Instant translations without API key."
 msgstr ""
 
-#: includes/class-atlt-settings-service.php:234
-msgid "Invalid AI provider."
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:264
-msgid "Invalid API key. Please check your API key and try again."
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:284
-msgid "Invalid API key. Please check your credentials."
-msgstr ""
-
-#: admin/atlt-dashboard/views/settings.php:173
-msgid "Invalid OpenAI model selected."
-msgstr ""
-
-#: includes/class-atlt-provider-settings.php:66
+#: includes/class-atlt-provider-settings.php:58
 msgid "Invalid provider."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:82
-msgid "Invalid request payload."
 msgstr ""
 
 #: includes/Feedback/class-feedback-form.php:55
@@ -421,7 +425,15 @@ msgstr ""
 msgid "K+"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:277
+#: includes/class-atlt-assets.php:145
+msgid "Keep this tab open. This happens once."
+msgstr ""
+
+#: includes/class-atlt-assets.php:142
+msgid "Language pack required"
+msgstr ""
+
+#: admin/atlt-dashboard/views/sidebar.php:279
 msgid "Leave a Review ★★★★★"
 msgstr ""
 
@@ -445,12 +457,12 @@ msgstr ""
 msgid "Loco Translate Logo"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:211
+#: admin/atlt-dashboard/views/settings.php:71
 msgid "LocoAI Settings"
 msgstr ""
 
 #. Name of the plugin
-#: automatic-translator-addon-for-loco-translate.php:121
+#: automatic-translator-addon-for-loco-translate.php:120
 msgid "LocoAI – Auto Translate for Loco Translate"
 msgstr ""
 
@@ -476,7 +488,7 @@ msgstr ""
 msgid "Missing provider."
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:264
+#: admin/atlt-dashboard/views/sidebar.php:266
 msgid "Need Help? 🤝"
 msgstr ""
 
@@ -488,16 +500,20 @@ msgstr ""
 msgid "No plugin specified."
 msgstr ""
 
-#: includes/class-atlt-openai-translator.php:101
-msgid "No valid source strings found."
-msgstr ""
-
 #: admin/feedback/cpfm-common-notice.php:221
 msgid "No, Thanks"
 msgstr ""
 
 #: admin/cpt_dashboard/cpt_dashboard.php:238
 msgid "Not Interested"
+msgstr ""
+
+#: admin/atlt-dashboard/views/dashboard.php:153
+msgid "Ollama Cloud Translations"
+msgstr ""
+
+#: includes/class-atlt-assets.php:141
+msgid "On-device translation is set up. No API key, no cost."
 msgstr ""
 
 #: admin/feedback/cron/atlt-cron.php:30
@@ -510,28 +526,11 @@ msgid ""
 "translate thousands of strings in one workflow — at no extra cost."
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:83
-#: admin/atlt-dashboard/views/settings.php:150
-msgid "OpenAI API key has been removed."
+#: includes/class-atlt-assets.php:165
+msgid "Open Official Setup Guide →"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:119
-msgid "OpenAI API key saved successfully."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:46
-msgid "OpenAI returned invalid JSON output."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:62
-msgid "OpenAI returned no usable translations."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:158
-msgid "OpenAI translation failed."
-msgstr ""
-
-#: admin/atlt-dashboard/views/dashboard.php:83
+#: admin/atlt-dashboard/views/dashboard.php:103
 msgid "OpenAI Translations"
 msgstr ""
 
@@ -541,7 +540,7 @@ msgid ""
 "helpful tutorials, and occasional special offers. We'll collect:"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:399
+#: admin/atlt-dashboard/views/settings.php:227
 msgid ""
 "Opt in to receive email updates about security improvements, new features, "
 "helpful tutorials, and occasional special offers. We'll collect: "
@@ -563,22 +562,18 @@ msgstr ""
 msgid "Please share your issue. So we can fix that for other users."
 msgstr ""
 
-#: includes/class-atlt-settings-service.php:241
-msgid "Please wait a few seconds before testing again."
-msgstr ""
-
 #: includes/class-atlt-addons-helper.php:204
 msgid "Polylang Addon"
 msgstr ""
 
-#: admin/atlt-dashboard/views/free-vs-pro.php:35
+#: admin/atlt-dashboard/views/free-vs-pro.php:37
 msgid "Premium Support"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:175
+#: admin/atlt-dashboard/views/dashboard.php:204
 #: admin/atlt-dashboard/views/free-vs-pro.php:20
-#: admin/atlt-dashboard/views/settings.php:277
-#: admin/atlt-dashboard/views/settings.php:355
+#: admin/atlt-dashboard/views/settings.php:133
+#: admin/atlt-dashboard/views/settings.php:183
 msgid "Pro"
 msgstr ""
 
@@ -600,24 +595,12 @@ msgid ""
 " then click Activate again."
 msgstr ""
 
-#: includes/class-atlt-openai-translator.php:209
-msgid "Prompt builder is not available."
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:221
-msgid "Provider and API key are required."
-msgstr ""
-
-#: admin/atlt-dashboard/views/dashboard.php:114
+#: admin/atlt-dashboard/views/dashboard.php:124
 msgid "Quick and accurate Gemini translations."
 msgstr ""
 
 #: includes/Feedback/class-feedback-form.php:85
 msgid "Quick Feedback"
-msgstr ""
-
-#: includes/class-atlt-settings-service.php:279
-msgid "Rate limit exceeded. Please try again later."
 msgstr ""
 
 #: admin/cpt_dashboard/cpt_dashboard.php:238
@@ -628,39 +611,41 @@ msgstr ""
 msgid "Read Plugin Docs"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:94
+#: admin/atlt-dashboard/views/dashboard.php:84
 msgid "Real-time translations using Chrome AI."
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:305
-msgid "Reset"
+#: admin/atlt-dashboard/views/dashboard.php:94
+msgid "Real-time translations using Edge AI."
+msgstr ""
+
+#: includes/class-atlt-assets.php:151
+msgid "Retry"
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:31
 msgid "Review the translated content and click Save to apply the changes."
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:412
+#: admin/atlt-dashboard/views/settings.php:240
 msgid "Save"
-msgstr ""
-
-#: admin/atlt-dashboard/views/settings.php:320
-msgid "Select model"
-msgstr ""
-
-#: admin/atlt-dashboard/views/settings.php:314
-msgid "Select OpenAI Model"
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:22
 msgid "Select the plugin or theme you want to translate."
 msgstr ""
 
+#: includes/class-atlt-assets.php:149
+msgid ""
+"Serving wp-admin over HTTP prevents Chrome AI from launching. Serve pages "
+"over HTTPS or use an alternative engine."
+msgstr ""
+
 #: includes/class-atlt-admin-dashboard.php:82
 msgid "Settings"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:179
+#: admin/atlt-dashboard/views/settings.php:44
 msgid "Settings saved successfully."
 msgstr ""
 
@@ -668,8 +653,13 @@ msgstr ""
 msgid "Skip and Deactivate"
 msgstr ""
 
-#: admin/atlt-dashboard/views/dashboard.php:84
+#: admin/atlt-dashboard/views/dashboard.php:104
 msgid "Smart and fast AI translations."
+msgstr ""
+
+#: includes/class-atlt-assets.php:147
+msgid ""
+"Something blocked the check. See advanced steps or use alternative options."
 msgstr ""
 
 #: includes/class-atlt-provider-settings.php:35
@@ -678,10 +668,6 @@ msgstr ""
 
 #: includes/class-atlt-installer.php:52
 msgid "Sorry, you are not allowed to install plugins on this site."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:88
-msgid "Source strings are missing."
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:21
@@ -698,6 +684,10 @@ msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:30
 msgid "Step 4:"
+msgstr ""
+
+#: includes/class-atlt-assets.php:163
+msgid "Still not working? Advanced steps"
 msgstr ""
 
 #: includes/Feedback/class-feedback-form.php:118
@@ -720,7 +710,7 @@ msgstr ""
 msgid "This plugin is not allowed to be installed via this interface."
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:82
+#: admin/atlt-dashboard/views/sidebar.php:84
 msgid "Time Taken"
 msgstr ""
 
@@ -731,7 +721,7 @@ msgid ""
 "limit, site language and database prefix "
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:405
+#: admin/atlt-dashboard/views/settings.php:233
 msgid ""
 "To check plugin compatibility, we will collect the following: list of active "
 "plugins and themes, server type, MySQL version, WordPress version, memory "
@@ -742,20 +732,24 @@ msgstr ""
 msgid "To unlock more features, consider"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:78
+#: admin/atlt-dashboard/views/sidebar.php:80
 msgid "Total Characters"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:80
+#: admin/atlt-dashboard/views/sidebar.php:82
 msgid "Total Plugins / Themes"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:74
+#: admin/atlt-dashboard/views/sidebar.php:76
 msgid "Total Strings Translated!"
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:36
 msgid "Translate Plugins"
+msgstr ""
+
+#: includes/class-atlt-assets.php:159
+msgid "Translate preview"
 msgstr ""
 
 #: admin/atlt-dashboard/views/dashboard.php:38
@@ -780,7 +774,7 @@ msgid ""
 "translation built for WPML- AUTOMLP."
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:84
+#: admin/atlt-dashboard/views/sidebar.php:86
 msgid "Translated By"
 msgstr ""
 
@@ -788,22 +782,38 @@ msgstr ""
 msgid "TranslatePress Addon"
 msgstr ""
 
+#: includes/class-atlt-assets.php:160
+msgid "Translating…"
+msgstr ""
+
+#: includes/class-atlt-assets.php:156
+msgid "Translation"
+msgstr ""
+
 #. %s: Pro link
-#: admin/atlt-dashboard/views/settings.php:353
+#: admin/atlt-dashboard/views/settings.php:181
 #, php-format
 msgid "Translation Context & Tone (%s)"
 msgstr ""
 
+#: includes/class-atlt-assets.php:158
+msgid "Translation will appear here."
+msgstr ""
+
+#: includes/class-atlt-assets.php:153
+msgid "Try a real translation"
+msgstr ""
+
+#: includes/class-atlt-assets.php:154
+msgid "Type anything and see the exact on-device result — no page needed."
+msgstr ""
+
+#: includes/class-atlt-assets.php:157
+msgid "Type or paste text to translate…"
+msgstr ""
+
 #: includes/class-atlt-installer.php:267
 msgid "Unable to connect to the filesystem. Please confirm your credentials."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:135
-msgid "Unable to encode source strings."
-msgstr ""
-
-#: includes/class-atlt-openai-translator.php:78
-msgid "Unauthorized request."
 msgstr ""
 
 #: includes/class-atlt-addons-helper.php:131
@@ -819,7 +829,11 @@ msgstr ""
 msgid "upgrading to Pro"
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:275
+#: includes/class-atlt-assets.php:152
+msgid "Use Another Provider"
+msgstr ""
+
+#: admin/atlt-dashboard/views/sidebar.php:277
 msgid ""
 "We'd love your feedback! Hope this addon made auto-translations easier for "
 "you."
@@ -845,7 +859,7 @@ msgstr ""
 msgid "Yes, I Agree"
 msgstr ""
 
-#: admin/atlt-dashboard/views/settings.php:45
+#: admin/atlt-dashboard/views/settings.php:16
 msgid "You do not have permission to manage settings."
 msgstr ""
 
@@ -859,11 +873,21 @@ msgstr ""
 msgid "Your license key provides access to pro version updates and support."
 msgstr ""
 
+#: includes/class-atlt-assets.php:155
+msgid "Your text"
+msgstr ""
+
 #: admin/feedback/cpfm-common-notice.php:211
-#: admin/atlt-dashboard/views/settings.php:403
+#: admin/atlt-dashboard/views/settings.php:231
 msgid "Your website home URL and WordPress admin email."
 msgstr ""
 
-#: admin/atlt-dashboard/views/sidebar.php:67
+#: admin/atlt-dashboard/views/sidebar.php:69
 msgid "—"
+msgstr ""
+
+#: includes/class-atlt-assets.php:162
+msgid ""
+"✗ Translation failed. This pair may need its own model, or see advanced "
+"steps below."
 msgstr ""

@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name: LocoAI – Auto Translate for Loco Translate
-Description: Auto translation addon for Loco Translate – translate plugin & theme strings using Yandex Translate.
-Version: 2.7.7
+Description: Auto translation addon for Loco Translate – translate plugin & theme strings using Yandex Translate and Chrome/Edge built-in AI.
+Version: 2.8.0
 License: GPL2
 Text Domain: automatic-translator-addon-for-loco-translate
 Author: Cool Plugins
@@ -18,7 +18,7 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
     define('ATLT_FILE', __FILE__);
     define('ATLT_URL', plugin_dir_url(ATLT_FILE));
     define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-    define('ATLT_VERSION', '2.7.7');
+    define('ATLT_VERSION', '2.8.0');
     ! defined('ATLT_FEEDBACK_API') && define('ATLT_FEEDBACK_API', "https://feedback.coolplugins.net/");
 
     /**
@@ -66,7 +66,6 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
 
             // Initialize feedback notice
             $this->init_feedback_notice();
-            add_action( 'init', array( $this, 'atlt_register_ai_client' ) );
             // Add CPT Dashboard initialization
             if (! class_exists('Atlt_Dashboard')) {
                 require_once ATLT_PATH . 'admin/cpt_dashboard/cpt_dashboard.php';
@@ -143,7 +142,6 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
          */
         public function atlt_include_files()
         {
-            require_once ATLT_PATH . 'includes/class-atlt-settings-service.php';
             require_once ATLT_PATH . 'includes/Feedback/class-feedback-form.php';
             new ATLT_FeedbackForm();
 
@@ -153,9 +151,6 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
 
             require_once ATLT_PATH . 'includes/class-atlt-provider-settings.php';
             ATLT_Provider_Settings::init();
-
-            require_once ATLT_PATH . 'includes/class-atlt-openai-translator.php';
-            ATLT_OpenAI_Translator::init();
 
             require_once ATLT_PATH . 'includes/class-atlt-admin-notices.php';
             ATLT_Admin_Notices::init();
@@ -169,112 +164,7 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
             require_once ATLT_PATH . 'includes/class-atlt-admin-dashboard.php';
             ATLT_Admin_Dashboard::init();
 
-            require_once ATLT_PATH . 'admin/atlt-dashboard/class-atlt-test-translation.php';
-            ATLT_Test_Translation::get_instance();
-
             require_once ATLT_PATH . 'includes/class-atlt-addons-helper.php';
-        }
-
-        /**
-         * Migrate existing legacy provider credentials to target WordPress settings keys.
-         *
-         * @return void
-         */
-        private function migrate_ai_credentials() {
-            if ( ! class_exists( 'ATLT_Settings_Service' ) || ! ATLT_Settings_Service::is_wp_ai_client_exist() ) {
-                return;
-            }
-
-            if ( get_option( 'atlt_ai_credentials_migrated_to_wp70' ) ) {
-                return;
-            }
-
-            $credentials = get_option( 'wp_ai_client_provider_credentials', array() );
-            if ( ! is_array( $credentials ) ) {
-                $credentials = array();
-            }
-
-            $providers = array( 'openai' );
-            foreach ( $providers as $provider ) {
-                if ( empty( $credentials[ $provider ] ) || ! is_string( $credentials[ $provider ] ) ) {
-                    continue;
-                }
-
-                $connector_key = 'connectors_ai_' . $provider . '_api_key';
-                if ( empty( get_option( $connector_key, '' ) ) ) {
-                    update_option( $connector_key, sanitize_text_field( $credentials[ $provider ] ), false );
-                }
-
-                unset( $credentials[ $provider ] );
-            }
-
-            if ( empty( $credentials ) ) {
-                delete_option( 'wp_ai_client_provider_credentials' );
-            } else {
-                update_option( 'wp_ai_client_provider_credentials', $credentials, false );
-            }
-
-            update_option( 'atlt_ai_credentials_migrated_to_wp70', true );
-        }
-
-        /**
-         * Register OpenAi provider dynamically with the WordPress AI Client.
-         *
-         * @return \WordPress\AiClient\Registry Registry instance.
-         */
-        private function register_ai_providers() {
-			$registry = \WordPress\AiClient\AiClient::defaultRegistry();
-			if ( class_exists( 'WordPress\OpenAiAiProvider\Provider\OpenAiProvider' )
-				&& ! $registry->hasProvider( 'openai' )
-			) {
-				$registry->registerProvider( \WordPress\OpenAiAiProvider\Provider\OpenAiProvider::class );
-			}
-            return $registry;
-        }
-
-        /**
-         * Register and configure the WP AI Client library/provider configurations.
-         *
-         * @return void
-         */
-        public function atlt_register_ai_client() {
-            $is_wp70            = class_exists( 'ATLT_Settings_Service' ) && ATLT_Settings_Service::is_wp_ai_client_exist();
-            $providers_autoload = ATLT_PATH . 'includes/wp-ai-providers/vendor/autoload.php';
-
-            if ( ! $is_wp70 && ! class_exists( 'WordPress\AiClient\AiClient' ) ) {
-                $plugin_autoload = ATLT_PATH . 'vendor/wordpress/wp-ai-client/autoload.php';
-                if ( file_exists( $plugin_autoload ) ) {
-                    require_once $plugin_autoload;
-                }
-
-                if ( ! class_exists( \WordPress\AI_Client\AI_Client::class ) || ! class_exists( \WordPress\AiClient\AiClient::class ) ) {
-                    return;
-                }
-            }
-
-            if ( $is_wp70 ) {
-                $this->migrate_ai_credentials();
-            }
-
-            if ( file_exists( $providers_autoload ) ) {
-                require_once $providers_autoload;
-            }
-
-            if ( ! class_exists( 'WordPress\AiClient\AiClient' ) ) {
-                return;
-            }
-
-            $registry = $this->register_ai_providers();
-
-            if ( ! $is_wp70 ) {
-                \WordPress\AI_Client\AI_Client::init();
-
-                try {
-                    $http_transporter = \WordPress\AiClient\Providers\Http\HttpTransporterFactory::createTransporter();
-                    $registry->setHttpTransporter( $http_transporter );
-                } catch ( \Exception $e ) {
-                }
-            }
         }
 
         /**
