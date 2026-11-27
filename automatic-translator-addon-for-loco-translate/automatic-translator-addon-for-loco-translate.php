@@ -2,7 +2,7 @@
 /*
 Plugin Name: LocoAI – Auto Translate for Loco Translate
 Description: Auto translation addon for Loco Translate – translate plugin & theme strings using Yandex Translate and Chrome/Edge built-in AI.
-Version: 2.8.0
+Version: 2.8.1
 License: GPL2
 Text Domain: automatic-translator-addon-for-loco-translate
 Author: Cool Plugins
@@ -18,7 +18,7 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
     define('ATLT_FILE', __FILE__);
     define('ATLT_URL', plugin_dir_url(ATLT_FILE));
     define('ATLT_PATH', plugin_dir_path(ATLT_FILE));
-    define('ATLT_VERSION', '2.8.0');
+    define('ATLT_VERSION', '2.8.1');
     ! defined('ATLT_FEEDBACK_API') && define('ATLT_FEEDBACK_API', "https://feedback.coolplugins.net/");
 
     /**
@@ -61,11 +61,12 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
         public function __construct()
         {
 
-            // Initialize cron
-            $this->init_cron();
+            // Register CPFM review ask, deactivation feedback and opt-in notice.
+            add_action('init', [$this, 'register_cpfm_notices'], 999);
 
-            // Initialize feedback notice
-            $this->init_feedback_notice();
+            // Boot the CPFM usage cron (unconditional so wp-cron.php can run it).
+            $this->init_cpfm_cron();
+
             // Add CPT Dashboard initialization
             if (! class_exists('Atlt_Dashboard')) {
                 require_once ATLT_PATH . 'admin/cpt_dashboard/cpt_dashboard.php';
@@ -86,53 +87,285 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
         }
 
         /**
-         * Initialize cron jobs for the plugin.
+         * Register CPFM review ask, deactivation feedback and usage-data opt-in notice.
          *
+         * @since 2.8.1
          * @return void
          */
-        public function init_cron()
+        public function register_cpfm_notices()
         {
-            require_once ATLT_PATH . '/admin/feedback/cron/atlt-cron.php';
-            $cron = new ATLT_cronjob();
-            $cron->atlt_cron_init_hooks();
+            if (! is_admin() || ! function_exists('loco_plugin_self')) {
+                return;
+            }
+
+            static $registered = false;
+            if ($registered) {
+                return;
+            }
+            $registered = true;
+
+            $loader = ATLT_PATH . 'admin/cpfm-feedback/class-cpfm-loader.php';
+            if (! file_exists($loader)) {
+                return;
+            }
+
+            require_once $loader;
+            if (class_exists('CPFM_Loader')) {
+                CPFM_Loader::load();
+            }
+
+            $name = 'LocoAI – Auto Translate for Loco Translate';
+            $page = 'loco-atlt-dashboard';
+
+            $dashboard_screens = [
+                'loco-translate_page_' . $page,
+                'loco_page_' . $page,
+            ];
+
+            // Same conditions as the legacy review notice (Pro owns it while active).
+            if (class_exists('CPFM_Review') && ! defined('ATLT_PRO_VERSION') && $this->atlt_review_is_eligible()) {
+                CPFM_Review::cpfm_register(
+                    [
+                        'id'          => 'atlt',
+                        'plugin_file' => ATLT_FILE,
+                        'plugin_name' => $name,
+                        'review_url'  => 'https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post',
+                        'capability'  => 'activate_plugins',
+                        'quiet_days'  => 0,
+                        'own_screens' => $dashboard_screens,
+                        // Eligibility (50K translated characters) is checked before registering.
+                        'trigger'     => [
+                            'type'  => 'install_age',
+                            'hours' => 0,
+                        ],
+                        'notice'      => [
+                            'enabled'        => true,
+                            'template'       => 'two_step',
+                            'screens'        => ['plugins'],
+                            'inline_screens' => [],
+                            'defer_screens'  => [],
+                        ],
+                        'row'         => ['enabled' => true],
+                        'legacy'      => [
+                            'done_options'  => [
+                                'atlt-already-rated'          => ['yes', 'done', 'dismissed'],
+                                'atlt-ratingDiv'              => ['yes', 'done', 'dismissed'],
+                                'cpt_review_notice_dismissed' => ['in_key' => 'atlt'],
+                            ],
+                            'install_dates' => ['atlt-install-date', 'atlt-installDate'],
+                        ],
+                        'i18n'        => [
+                            'like_question' => sprintf(
+                                /* translators: %s: plugin name. */
+                                __('Do you like the %s plugin?', 'automatic-translator-addon-for-loco-translate'),
+                                $name
+                            ),
+                            'yes_button'    => __('Yes, I like it', 'automatic-translator-addon-for-loco-translate'),
+                            'dismiss_link'  => __('Not good, dismiss', 'automatic-translator-addon-for-loco-translate'),
+                            'later_link'    => __('Ask me later', 'automatic-translator-addon-for-loco-translate'),
+                            'thanks_line'   => __('That is great to hear! A quick review on WordPress.org would really help us.', 'automatic-translator-addon-for-loco-translate'),
+                            'submit_button' => __('Submit review', 'automatic-translator-addon-for-loco-translate'),
+                            'no_link'       => __('I do not like it, dismiss', 'automatic-translator-addon-for-loco-translate'),
+                            'row_question'  => __('Do you like this plugin?', 'automatic-translator-addon-for-loco-translate'),
+                            'inline_title'  => sprintf(
+                                /* translators: %s: plugin name. */
+                                __('Enjoying %s?', 'automatic-translator-addon-for-loco-translate'),
+                                $name
+                            ),
+                            'inline_text'   => __('A short review helps other site owners find it.', 'automatic-translator-addon-for-loco-translate'),
+                            'close_label'   => __('Close', 'automatic-translator-addon-for-loco-translate'),
+                        ],
+                    ]
+                );
+            }
+
+            if (class_exists('CPFM_Deactivation_Feedback')) {
+                CPFM_Deactivation_Feedback::cpfm_register(
+                    [
+                        'id'                     => 'atlt',
+                        'slug'                   => 'automatic-translator-addon-for-loco-translate',
+                        'plugin_name'            => $name,
+                        'version'                => ATLT_VERSION,
+                        'api'                    => ATLT_FEEDBACK_API,
+                        // Keep the legacy key + install-date option so site_id stays stable on the feedback server.
+                        'site_key'               => '8',
+                        'install_date_option'    => 'atlt-install-date',
+                        'initial_version_option' => 'atlt_initial_save_version',
+                        'reasons'                => [
+                            'not_working'  => [
+                                'title'       => __("The plugin isn't working", 'automatic-translator-addon-for-loco-translate'),
+                                'placeholder' => __('Which problem did you run into? We read every reply.', 'automatic-translator-addon-for-loco-translate'),
+                            ],
+                            'not_expected' => [
+                                'title'       => __("It didn't do what I expected", 'automatic-translator-addon-for-loco-translate'),
+                                'placeholder' => __('What were you hoping it would do?', 'automatic-translator-addon-for-loco-translate'),
+                            ],
+                            'found_better' => [
+                                'title'       => __('I found a better plugin', 'automatic-translator-addon-for-loco-translate'),
+                                'placeholder' => __('Mind sharing which one?', 'automatic-translator-addon-for-loco-translate'),
+                            ],
+                            'temporary'    => [
+                                'title'       => __("It's a temporary deactivation", 'automatic-translator-addon-for-loco-translate'),
+                                'placeholder' => '',
+                            ],
+                            'other'        => [
+                                'title'       => __('Another reason', 'automatic-translator-addon-for-loco-translate'),
+                                'placeholder' => __('Please tell us more', 'automatic-translator-addon-for-loco-translate'),
+                            ],
+                        ],
+                        'i18n'                   => [
+                            'title'        => __('Before you go…', 'automatic-translator-addon-for-loco-translate'),
+                            /* translators: %s: plugin name (bold). */
+                            'intro'        => __('What made you deactivate %s? Your answer helps us fix it.', 'automatic-translator-addon-for-loco-translate'),
+                            'submit'       => __('Submit & Deactivate', 'automatic-translator-addon-for-loco-translate'),
+                            'skip'         => __('Skip & Deactivate', 'automatic-translator-addon-for-loco-translate'),
+                            'deactivating' => __('Deactivating…', 'automatic-translator-addon-for-loco-translate'),
+                            'pick_reason'  => __('Please choose a reason.', 'automatic-translator-addon-for-loco-translate'),
+                            'close_label'  => __('Close', 'automatic-translator-addon-for-loco-translate'),
+                            /* translators: %s: company name. */
+                            'byline'       => __('A plugin by %s', 'automatic-translator-addon-for-loco-translate'),
+                            'consent'      => __('Submitting shares your reason plus your site URL, admin email and basic environment details (PHP, WordPress, active plugins). Skip & Deactivate sends nothing.', 'automatic-translator-addon-for-loco-translate'),
+                        ],
+                    ]
+                );
+            }
+
+            // Register the "Help Improve Plugins" opt-in popup.
+            if (class_exists('CPFM_Feedback_Notice')) {
+                CPFM_Feedback_Notice::cpfm_register_notice(
+                    'cool_translations',
+                    [
+                        'title'          => __('Translation Plugins by Cool Plugins', 'automatic-translator-addon-for-loco-translate'),
+                        'message'        => __('Help us make this plugin more compatible with your site by sharing non-sensitive site data.', 'automatic-translator-addon-for-loco-translate'),
+                        'plugin_name'    => 'atlt',
+                        'pages'          => [$page],
+                        'always_show_on' => [$page],
+                        'i18n'           => [
+                            'panel_title' => __('Help Improve Plugins', 'automatic-translator-addon-for-loco-translate'),
+                            'yes_label'   => __("Yes, it's OK", 'automatic-translator-addon-for-loco-translate'),
+                            'no_label'    => __('No, Thanks', 'automatic-translator-addon-for-loco-translate'),
+                            'more_info'   => __('More info', 'automatic-translator-addon-for-loco-translate'),
+                        ],
+                    ]
+                );
+
+                add_action('cpfm_after_opt_in_atlt', [$this, 'atlt_cpfm_after_opt_in'], 10, 0);
+                add_action('cpfm_after_opt_out_atlt', [$this, 'atlt_cpfm_after_opt_out'], 10, 0);
+            }
+
+            // Keep the review ask off the plugin's own dashboard.
+            add_action('admin_notices', [$this, 'atlt_cpfm_hide_review_on_dashboard'], 0);
         }
 
         /**
-         * Initialize the telemetry/feedback request notice.
+         * Legacy review-notice conditions: not rated, not dismissed, 50K+ characters translated.
          *
+         * @since 2.8.1
+         * @return bool
+         */
+        private function atlt_review_is_eligible()
+        {
+            if ('yes' === get_option('atlt-already-rated', 'no')) {
+                return false;
+            }
+
+            $dismissed = get_option('cpt_review_notice_dismissed', []);
+            if (is_array($dismissed) && ! empty($dismissed['atlt'])) {
+                return false;
+            }
+
+            if (! class_exists('Atlt_Dashboard')) {
+                return false;
+            }
+
+            $data = Atlt_Dashboard::get_translation_data('atlt');
+            $chars = is_array($data) && isset($data['total_character_count']) ? absint($data['total_character_count']) : 0;
+
+            return $chars >= 50000;
+        }
+
+        /**
+         * Schedule the usage cron once the user opts in.
+         *
+         * @since 2.8.1
          * @return void
          */
-        public function init_feedback_notice()
+        public function atlt_cpfm_after_opt_in()
         {
-            if (is_admin()) {
-
-                if (! class_exists('CPFM_Feedback_Notice')) {
-                    require_once ATLT_PATH . '/admin/feedback/cpfm-common-notice.php';
-
-                }
-
-                add_action('cpfm_register_notice', function () {
-                    if (! class_exists('CPFM_Feedback_Notice') || ! current_user_can('manage_options')) {
-                        return;
-                    }
-
-                    $notice = [
-                        'title'          => __('LocoAI – Auto Translate for Loco Translate', 'automatic-translator-addon-for-loco-translate'),
-                        'message'        => __('Help us make this plugin more compatible with your site by sharing non-sensitive site data.', 'automatic-translator-addon-for-loco-translate'),
-                        'pages'          => ['loco-atlt-dashboard'],
-                        'always_show_on' => ['loco-atlt-dashboard'], // This enables auto-show
-                        'plugin_name'    => 'atlt',
-                    ];
-                    CPFM_Feedback_Notice::cpfm_register_notice('cool_translations', $notice);
-                });
-
-                add_action('cpfm_after_opt_in_atlt', function ($category) {
-                    if ($category === 'cool_translations') {
-                        ATLT_cronjob::atlt_send_data();
-                        update_option('atlt_feedback_opt_in', 'yes');
-                    }
-                });
+            update_option('atlt_feedback_opt_in', 'yes');
+            if (class_exists('CPFM_Usage_Cron')) {
+                CPFM_Usage_Cron::cpfm_schedule_event('atlt_extra_data_update');
             }
+        }
+
+        /**
+         * Clear the usage cron once the user opts out.
+         *
+         * @since 2.8.1
+         * @return void
+         */
+        public function atlt_cpfm_after_opt_out()
+        {
+            update_option('atlt_feedback_opt_in', 'no');
+            wp_clear_scheduled_hook('atlt_extra_data_update');
+        }
+
+        /**
+         * Remove the CPFM review notice on the plugin's own dashboard screen.
+         *
+         * @since 2.8.1
+         * @return void
+         */
+        public function atlt_cpfm_hide_review_on_dashboard()
+        {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            if (! $screen || empty($screen->id)) {
+                return;
+            }
+            if (false === strpos((string) $screen->id, 'loco-atlt-dashboard')) {
+                return;
+            }
+            if (class_exists('CPFM_Review_Notice')) {
+                remove_action('admin_notices', ['CPFM_Review_Notice', 'cpfm_maybe_render'], 10);
+            }
+        }
+
+        /**
+         * Boot and register the CPFM usage cron.
+         *
+         * @since 2.8.1
+         * @return void
+         */
+        public function init_cpfm_cron()
+        {
+            $cron_file = ATLT_PATH . 'admin/cpfm-feedback/cron/class-cron.php';
+            if (file_exists($cron_file)) {
+                require_once $cron_file;
+            }
+            $env_file = ATLT_PATH . 'admin/cpfm-feedback/class-cpfm-environment.php';
+            if (file_exists($env_file)) {
+                require_once $env_file;
+            }
+
+            if (! class_exists('CPFM_Usage_Cron')) {
+                return;
+            }
+
+            CPFM_Usage_Cron::cpfm_register(
+                [
+                    'id'                      => 'atlt',
+                    'plugin_name'             => 'Loco Automatic Translate Addon',
+                    'version'                 => ATLT_VERSION,
+                    'api'                     => ATLT_FEEDBACK_API,
+                    'cron_hook'               => 'atlt_extra_data_update',
+                    'consent_override_option' => 'atlt_feedback_opt_in',
+                    'consent_master_option'   => 'cpfm_opt_in_choice_cool_translations',
+                    // Keep the legacy key + install-date option so site_id stays stable on the feedback server.
+                    'install_date_option'     => 'atlt-install-date',
+                    'initial_version_option'  => 'atlt_initial_save_version',
+                    'site_key'                => '8',
+                ]
+            );
         }
 
         /**
@@ -142,9 +375,6 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
          */
         public function atlt_include_files()
         {
-            require_once ATLT_PATH . 'includes/Feedback/class-feedback-form.php';
-            new ATLT_FeedbackForm();
-
             // Load and initialize service classes
             require_once ATLT_PATH . 'includes/class-atlt-installer.php';
             ATLT_Plugin_Installer::init();
@@ -165,66 +395,6 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
             ATLT_Admin_Dashboard::init();
 
             require_once ATLT_PATH . 'includes/class-atlt-addons-helper.php';
-        }
-
-        /**
-         * Collects environment context, software versions, active themes, and plugins for usage reports.
-         *
-         * @return array Environment data telemetry details.
-         */
-        public static function atlt_get_user_info()
-        {
-            global $wpdb;
-            // Server and WP environment details
-            $server_info = [
-                'server_software'        => isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : 'N/A',
-                'mysql_version'          => ($wpdb && method_exists($wpdb, 'db_version')) ? sanitize_text_field($wpdb->db_version()) : 'N/A',
-                'php_version'            => sanitize_text_field(phpversion() ?: 'N/A'),
-                'wp_version'             => sanitize_text_field(get_bloginfo('version') ?: 'N/A'),
-                'wp_debug'               => (defined('WP_DEBUG') && WP_DEBUG) ? 'Enabled' : 'Disabled',
-                'wp_memory_limit'        => sanitize_text_field(ini_get('memory_limit') ?: 'N/A'),
-                'wp_max_upload_size'     => sanitize_text_field(ini_get('upload_max_filesize') ?: 'N/A'),
-                'wp_permalink_structure' => sanitize_text_field(get_option('permalink_structure') ?: 'Default'),
-                'wp_multisite'           => is_multisite() ? 'Enabled' : 'Disabled',
-                'wp_language'            => sanitize_text_field(get_option('WPLANG') ?: get_locale()),
-                'wp_prefix'              => isset($wpdb->prefix) ? sanitize_key($wpdb->prefix) : 'N/A',
-            ];
-            // Theme details
-            $theme      = wp_get_theme();
-            $theme_data = [
-                'name'      => sanitize_text_field($theme->get('Name')),
-                'version'   => sanitize_text_field($theme->get('Version')),
-                'theme_uri' => esc_url($theme->get('ThemeURI')),
-            ];
-            // Ensure plugin functions are loaded
-            if (! function_exists('get_plugins')) {
-                require_once ABSPATH . 'wp-admin/includes/plugin.php';
-            }
-            // Active plugins details
-            $all_plugins    = function_exists('get_plugins') ? get_plugins() : [];
-            $active_plugins = get_option('active_plugins', []);
-            $plugin_data    = [];
-            foreach ($active_plugins as $plugin_path) {
-                $plugin_path = sanitize_text_field($plugin_path);
-                if (! isset($all_plugins[$plugin_path])) {
-                    continue;
-                }
-                $plugin_info   = $all_plugins[$plugin_path];
-                $author_url    = (isset($plugin_info['AuthorURI']) && ! empty($plugin_info['AuthorURI'])) ? esc_url($plugin_info['AuthorURI']) : 'N/A';
-                $plugin_url    = (isset($plugin_info['PluginURI']) && ! empty($plugin_info['PluginURI'])) ? esc_url($plugin_info['PluginURI']) : '';
-                $plugin_data[] = [
-                    'name'       => sanitize_text_field($plugin_info['Name']),
-                    'version'    => sanitize_text_field($plugin_info['Version']),
-                    'plugin_uri' => ! empty($plugin_url) ? $plugin_url : $author_url,
-                ];
-            }
-            return [
-                'server_info'   => $server_info,
-                'extra_details' => [
-                    'wp_theme'       => $theme_data,
-                    'active_plugins' => $plugin_data,
-                ],
-            ];
         }
 
         /**
@@ -252,11 +422,8 @@ Author URI: https://coolplugins.net/?utm_source=atlt_plugin&utm_medium=inside&ut
                 add_option('atlt_initial_save_version', ATLT_VERSION);
             }
 
-            $get_opt_in = get_option('atlt_feedback_opt_in');
-
-            if ($get_opt_in == 'yes' && ! wp_next_scheduled('atlt_extra_data_update')) {
-
-                wp_schedule_event(time(), 'every_30_days', 'atlt_extra_data_update');
+            if ('yes' === get_option('atlt_feedback_opt_in') && class_exists('CPFM_Usage_Cron')) {
+                CPFM_Usage_Cron::cpfm_schedule_event('atlt_extra_data_update');
             }
         }
 

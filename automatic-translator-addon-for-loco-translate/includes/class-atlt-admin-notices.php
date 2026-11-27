@@ -8,6 +8,18 @@ if (! defined('ABSPATH')) {
 class ATLT_Admin_Notices {
 
     /**
+     * Explicit constructor.
+     *
+     * PHP method names are case-insensitive, so on PHP 7 `atlt_admin_notices()`
+     * would be treated as a legacy (PHP 4 style) constructor for this class,
+     * emitting a deprecation notice and firing `atlt_display_admin_notices`
+     * on instantiation. Declaring __construct() keeps it a normal method.
+     *
+     * @return void
+     */
+    public function __construct() {}
+
+    /**
      * Initialize class hooks and register hooks to load/display notices.
      *
      * @return void
@@ -16,7 +28,6 @@ class ATLT_Admin_Notices {
         $instance = new self();
         add_action('plugins_loaded', [$instance, 'atlt_check_required_loco_plugin']);
         add_action('init', [$instance, 'atlt_verify_loco_version']);
-        add_action('admin_init', [$instance, 'atlt_init_review_notice']);
         add_action('init', [$instance, 'atlt_check_pro_conflict_notice']);
         add_action('admin_print_scripts', [$instance, 'atlt_hide_unrelated_notices']);
     }
@@ -202,29 +213,6 @@ class ATLT_Admin_Notices {
     public function atlt_admin_notices()
     {
         do_action('atlt_display_admin_notices');
-    }
-
-    /**
-     * Initialize review notice configuration early in the admin lifecycle.
-     *
-     * @return void
-     */
-    public function atlt_init_review_notice()
-    {
-        // Check if user has already rated
-        $alreadyRated = get_option('atlt-already-rated') !== false ? get_option('atlt-already-rated') : "no";
-
-        // Only show review notice if user hasn't rated yet
-        if ($alreadyRated !== "yes") {
-            // Register review notice hooks early
-            if (class_exists('Atlt_Dashboard') && ! defined('ATLT_PRO_VERSION')) {
-                Atlt_Dashboard::review_notice(
-                    'atlt',
-                    'LocoAI – Auto Translate for Loco Translate',
-                    'https://wordpress.org/support/plugin/automatic-translator-addon-for-loco-translate/reviews/#new-post',
-                );
-            }
-        }
     }
 
     /**

@@ -4,7 +4,6 @@ if(!defined('ABSPATH')){
     exit;
 }
 
-
 if(!class_exists('Atlt_Dashboard')){
     class Atlt_Dashboard{
 
@@ -15,7 +14,6 @@ if(!class_exists('Atlt_Dashboard')){
         private static $init;
 
         private static $cpt_dashboard_data = null;
-        private static $cpt_review_notice_dismissed = null;
 
         private static function get_cpt_dashboard_data() {
             if (self::$cpt_dashboard_data === null) {
@@ -27,18 +25,6 @@ if(!class_exists('Atlt_Dashboard')){
         private static function update_cpt_dashboard_data($data) {
             self::$cpt_dashboard_data = $data;
             update_option('cpt_dashboard_data', $data, false);
-        }
-
-        private static function get_cpt_review_notice_dismissed() {
-            if (self::$cpt_review_notice_dismissed === null) {
-                self::$cpt_review_notice_dismissed = get_option('cpt_review_notice_dismissed', array());
-            }
-            return self::$cpt_review_notice_dismissed;
-        }
-
-        private static function update_cpt_review_notice_dismissed($data) {
-            self::$cpt_review_notice_dismissed = $data;
-            update_option('cpt_review_notice_dismissed', $data);
         }
 
         /**
@@ -53,7 +39,6 @@ if(!class_exists('Atlt_Dashboard')){
         }
 
         public function __construct(){
-            add_action('wp_ajax_atlt_hide_review_notice', array($this, 'atlt_hide_review_notice'));
         }
 
         /**
@@ -153,24 +138,6 @@ if(!class_exists('Atlt_Dashboard')){
             return $data;
         }
 
-        public static function ctp_enqueue_assets(){
-            if(function_exists('wp_style_is') && !wp_style_is('atlt-review-style', 'enqueued')){
-                $plugin_url = plugin_dir_url(__FILE__);
-                wp_enqueue_style('atlt-review-style', esc_url($plugin_url.'assets/css/cpt-dashboard.css'), array(), '1.0.0', 'all');
-                wp_enqueue_script('atlt-review-script', esc_url($plugin_url.'assets/js/cpt-dashboard.js'), array('jquery'), '1.0.0', true);
-            }
-        }
-
-        public static function format_number_count($number){
-            $number = absint($number);
-            if ($number >= 1000000) {
-                return round($number / 1000000, 1) . 'M';
-            } elseif ($number >= 1000) {
-                return round($number / 1000, 1) . 'K';
-            }
-            return $number;
-        }
-
         /**
          * Render the dashboard footer on all admin tabs.
          */
@@ -190,78 +157,18 @@ if(!class_exists('Atlt_Dashboard')){
             }
         }
 
-        public static function review_notice($prefix, $plugin_name, $url){
-            if(self::atlt_hide_review_notice_status($prefix)){
-                return;
-            }
-            
-            $translation_data = self::get_translation_data($prefix);
-            
-            $total_character_count = is_array($translation_data) && isset($translation_data['total_character_count']) ? $translation_data['total_character_count'] : 0;
-            
-            if($total_character_count < 50000){ 
-                return;
-            }
-
-            $total_character_count = self::format_number_count($total_character_count);
-
-            add_action('admin_enqueue_scripts', array(self::class, 'ctp_enqueue_assets'));
-
-            
-
-            // Sanitize dynamic pieces before composing the message
-            $plugin_name = sanitize_text_field($plugin_name);
-
-            
-            $message = sprintf(
-                  // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
-                /* translators: %d: number of seconds */  __('Thanks for using <b>%1$s</b>! You have translated <b>%2$s</b> characters so far using our plugin!<br>Please give us a quick rating, it works as a boost for us to keep working on more <a style="text-decoration: none;" href="%3$s" target="_blank" rel="noopener noreferrer"><b>Cool Plugins</b></a>!', 'cp-notice'),
-                $plugin_name,
-                $total_character_count,
-                esc_url('https://coolplugins.net/')
-            );
-
-            $prefix = sanitize_key($prefix);
-            $url = esc_url($url);
-            $plugin_name = sanitize_text_field($plugin_name);
-
-            $render_notice = function() use ($message, $prefix, $url) {
-                echo wp_kses_post(self::build_review_notice_html($message, $prefix, $url));
-            };
-
-            add_action('admin_notices', $render_notice);
-            add_action('atlt_display_admin_notices', $render_notice);
-        }
-
-        private static function build_review_notice_html($message, $prefix, $url){
-            $html= '<div class="notice notice-info cpt-review-notice is-dismissible">';
-            $html .= '<div class="cpt-review-notice-content"><p>'.$message.'</p><div class="atlt-review-notice-dismiss" data-prefix="'.esc_attr($prefix).'" data-nonce="'.esc_attr(wp_create_nonce('atlt_hide_review_notice')).'"><a href="'.esc_url($url).'" target="_blank" class="button button-primary">'.esc_html__('Rate Now!', 'automatic-translator-addon-for-loco-translate') . ' ★★★★★</a><button class="button cpt-already-reviewed">'.esc_html__('Already Reviewed', 'automatic-translator-addon-for-loco-translate').'</button><button class="button cpt-not-interested">'.esc_html__('Not Interested', 'automatic-translator-addon-for-loco-translate').'</button></div></div></div>';
-            
-            return $html;
-        }
-
-        public static function atlt_hide_review_notice_status($prefix){
-            $review_notice_dismissed = self::get_cpt_review_notice_dismissed();
-            return isset($review_notice_dismissed[$prefix]) ? $review_notice_dismissed[$prefix] : false;
-        }
-
-        public function atlt_hide_review_notice(){
-            if ( ! current_user_can( 'manage_options' ) ) {
-                wp_send_json_error('Unauthorized', 403);
-            }
-            $nonce  = isset($_POST['nonce']) ? sanitize_text_field( wp_unslash($_POST['nonce']) ) : '';
-            if ( ! wp_verify_nonce( $nonce, 'atlt_hide_review_notice' ) ) {
-                wp_send_json_error('Invalid nonce');
-            }
-            
-            $prefix = isset($_POST['prefix']) ? sanitize_key( wp_unslash($_POST['prefix']) ) : '';
-            if ( empty( $prefix ) ) {
-                wp_send_json_error('Missing prefix', 400);
-            }
-            $review_notice_dismissed = self::get_cpt_review_notice_dismissed();
-            $review_notice_dismissed[$prefix] = true;
-            self::update_cpt_review_notice_dismissed($review_notice_dismissed);
-            wp_send_json_success();
+        /**
+         * Deprecated: the review ask now lives in the shared CPFM framework
+         * (admin/cpfm-feedback). Kept as a no-op so an older sibling copy that
+         * still calls it never fatals.
+         *
+         * @deprecated Use CPFM_Review::cpfm_register() instead.
+         * @param string $prefix      Unused.
+         * @param string $plugin_name Unused.
+         * @param string $url         Unused.
+         * @return void
+         */
+        public static function review_notice($prefix = '', $plugin_name = '', $url = ''){
         }
     }
 }

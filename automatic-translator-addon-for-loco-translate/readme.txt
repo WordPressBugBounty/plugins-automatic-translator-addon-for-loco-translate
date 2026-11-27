@@ -3,10 +3,10 @@ Contributors: narinder-singh, satindersingh, coolplugins
 Donate link: https://paypal.me/CoolPlugins/10USD/
 Tags: AI translation, google translate, translate, chatgpt, multilingual
 Requires at least:5.0
-Tested up to: 7.1.4
+Tested up to: 7.1.5
 Requires PHP: 7.2
 Loco Translate Tested Up to: 2.8.9
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,11 +18,11 @@ LocoAI - Auto Translate For Loco Translate is a powerful tool for developers loo
 
 **[LocoAI - Auto Translate For Loco Translate](https://locoaddon.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=top_description)** is a WordPress plugin extension that enhances the functionality of the popular Loco Translate plugin by adding automatic translation capabilities using third-party translation services like **Yandex Translate** and **Chrome/Edge built-in AI**.
 
-https://www.youtube.com/watch?v=K-sbHa_e7bA
+https://www.youtube.com/watch?v=PA5lvJ67tbg
 
 **Loco Translate** is primarily a manual translation tool for translating WordPress themes and plugins from within the WordPress admin. However, it doesn't include built-in support for automatic translations. That's where our **Automatic Translate Addon** comes in.
 
-[How It Works](https://locoaddon.com/how-it-works/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=how_it_works)
+[How It Works](https://locoaddon.com/how-it-works/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=how_it_works) | [Upgrade to Pro!](https://locoaddon.com/pricing/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=buy_pro)
 
 ### Key Features
 
@@ -53,11 +53,11 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 ✅ **API Key Required**: Not Required (Yandex, Chrome AI, and Edge AI)
 ❌ **OpenAI Translation Support**: Pro Only
 ❌ **Ollama Cloud Translation Support**: Pro Only
-❌ **Google Translate Widget Support**: Not Available
-❌ **DeepL Doc Translation Support**: Not Available
-❌ **Premium Support**: Not Available
-❌ **ChatGPT Translation Support**: Not Available
-❌ **Gemini Translation Support**: Not Available
+❌ **Google Translate Widget Support**: Pro Only
+❌ **DeepL Doc Translation Support**: Pro Only
+❌ **Premium Support**: Pro Only
+❌ **ChatGPT Translation Support**: Pro Only
+❌ **Gemini Translation Support**: Pro Only
 
 #### Premium License
 
@@ -88,7 +88,7 @@ https://www.youtube.com/watch?v=K-sbHa_e7bA
 
 * **[AI Translation for TranslatePress](https://coolplugins.net/product/automatic-translate-addon-for-translatepress-pro/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=tpa_check_out)** is a powerful addon that enhances the functionality of the TranslatePress plugin. This addon uses advanced translation services, like Google Translate, Yandex, and Chrome AI translator, to provide accurate and instant translations for your web pages automatically.
 
-* **[Linguator – Multilingual AI Translation](https://wordpress.org/plugins/translate-words/)** is a powerful multilingual plugin that helps you create and manage multilingual content on your WordPress website. Easily translate your **posts, pages, menus,** and **categories** into different languages using AI and connect with visitors worldwide.
+* **[Linguator – AI Auto Translate & Create Multilingual Sites](https://linguator.com/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=lmat_check_out)** is a powerful multilingual plugin that helps you create and manage multilingual content on your WordPress website. Easily translate your **posts, pages, menus,** and **categories** into different languages using AI and connect with visitors worldwide.
 
 * **[AutoMLP – AI Translation for WPML](https://coolplugins.net/product/automlp-ai-translation-for-wpml/?utm_source=atlt_plugin&utm_medium=readme&utm_campaign=get_pro&utm_content=automlp_check_out)** is WPML automatic translation addon. It allows you to translate your WordPress website using different AI services like OpenAI, Google Gemini, or Chrome AI at low cost.
 
@@ -175,6 +175,11 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 3. Free License v/s Premium License
 
 == Changelog ==
+
+= Version 2.8.1 - 27/11/2026 =
+* **Improved:** Deactivation feedback form.
+* **Improved:** User opt-in option in plugin.
+
 = Version 2.8.0 - 29/10/2026 =
 * **Added:** Support for Chrome Built-in AI.
 * **Added:** Support for Edge Built-in AI.
@@ -206,7 +211,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * **Fixed:** Yandex translator infinite loop.
 
 = Version 2.7.0 - 22/04/2026 =
-* **New:** Added support for OpenAI Translation.
+* **Improved:** Removed unnecessary and redundant code.
+* **Improved:** Optimized code quality and overall performance.
+* **Fixed:** Resolved issues identified by the Plugin Check plugin.
+* **Fixed:** Resolved minor bugs and improved plugin stability.
 
 = Version 2.6.3 - 16/04/2026 =
 * **Fixed:** Issue with yandex translator.

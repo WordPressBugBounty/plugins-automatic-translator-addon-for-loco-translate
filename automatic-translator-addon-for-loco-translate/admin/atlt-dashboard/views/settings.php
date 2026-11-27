@@ -32,11 +32,8 @@
                 wp_clear_scheduled_hook('atlt_extra_data_update');
             }
 
-            if ($atlt_feedback_opt_in === 'yes' && ! wp_next_scheduled('atlt_extra_data_update')) {
-                wp_schedule_event(time(), 'every_30_days', 'atlt_extra_data_update');
-                if (class_exists('ATLT_cronjob')) {
-                    ATLT_cronjob::atlt_send_data();
-                }
+            if ($atlt_feedback_opt_in === 'yes' && class_exists('CPFM_Usage_Cron')) {
+                CPFM_Usage_Cron::cpfm_schedule_event('atlt_extra_data_update');
             }
         }
 
